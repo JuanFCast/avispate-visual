@@ -187,8 +187,6 @@ export const en = {
   "lobby.addfunds": "Add funds",
   "lobby.howto": "See how to play",
   "deck.label": "Cards in the deck",
-  "deck.players.one": "1 player",
-  "deck.players.other": "{n} players",
 
   "cta.checking.support": "Checking your entry…",
   "cta.checking.label": "Getting ready…",
@@ -1004,8 +1002,6 @@ export const es: Record<MessageKey, string> = {
   "lobby.addfunds": "Agregar dinero",
   "lobby.howto": "Ver cómo se juega",
   "deck.label": "Cartas del mazo",
-  "deck.players.one": "1 jugador",
-  "deck.players.other": "{n} jugadores",
 
   "cta.checking.support": "Comprobando tu entrada…",
   "cta.checking.label": "Preparando…",

@@ -249,31 +249,6 @@ export async function refreshLeaderboard(
   });
 }
 
-/**
- * Jugadores distintos de cada mazo en la ronda abierta, o `null` si el dato no
- * está (cargando, sin migración o error): quien lo pinta simplemente no lo
- * enseña. Se refresca cada minuto, al ritmo de la caché del CDN.
- */
-export function useDeckPlayers(): Record<number, number> | null {
-  const { data } = useQuery({
-    queryKey: ["deck-players"],
-    queryFn: async (): Promise<Record<number, number> | null> => {
-      const res = await fetch("/api/round/players");
-      if (!res.ok) return null;
-      const body = (await res.json()) as {
-        players: Record<string, number> | null;
-      };
-      if (!body.players) return null;
-      return Object.fromEntries(
-        Object.entries(body.players).map(([deck, n]) => [Number(deck), n])
-      );
-    },
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-  });
-  return data ?? null;
-}
-
 /** Pozo actual del mazo en unidades del token (undefined mientras carga). */
 export function useDeckPot(deck: number): {
   potUnits: bigint | undefined;
