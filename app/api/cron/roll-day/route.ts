@@ -4,6 +4,8 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { readPot, settleDecks } from "@/lib/settle";
 import { seedAfterSettle } from "@/lib/seed-floor";
 import { seedDeps } from "@/lib/seed-deps";
+import { isDrawRound } from "@/lib/draw-rules";
+import { decideDraw } from "@/lib/draw-round";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -72,6 +74,48 @@ interface DeckPlan {
   queryFailed: boolean;
 }
 
+/**
+ * Ganador de un mazo según la regla con la que se jugó esa ronda:
+ *
+ *   - desde DRAW_START_ROUND, el SORTEO entre los boletos de las partidas
+ *     pagadas (`lib/draw-round.ts`). Se decide una vez y queda escrito antes de
+ *     pagar, así que un segundo disparador paga al mismo ganador.
+ *   - antes, el #1 del ranking (menor promedio), que es la regla con la que se
+ *     jugaron esas rondas.
+ *
+ * Un fallo de lectura o escritura devuelve `failed`: ese mazo no se paga ni se
+ * registra, y el siguiente disparador lo reintenta.
+ */
+async function winnerOfRound(
+  db: SupabaseClient,
+  deck: number,
+  round: string
+): Promise<{ wallet: string | null; profileId: string | null; failed: boolean }> {
+  if (!isDrawRound(round)) {
+    const top = await topOfRound(db, deck, round);
+    return {
+      wallet: top.row?.profiles?.wallet_address ?? null,
+      profileId: top.row?.profile_id ?? null,
+      failed: top.failed,
+    };
+  }
+  try {
+    const draw = await decideDraw(db, deck, round);
+    console.log(
+      `[roll-day/draw] ${round} mazo ${deck}: ${draw.total_tickets} boletos, ` +
+        `fuente ${draw.seed_source}, boleto ${draw.winning_ticket ?? "—"}`
+    );
+    return {
+      wallet: draw.winner_wallet,
+      profileId: draw.winner_profile_id,
+      failed: false,
+    };
+  } catch (e) {
+    console.error(`[roll-day/draw] ${round} mazo ${deck}: sorteo fallido`, e);
+    return { wallet: null, profileId: null, failed: true };
+  }
+}
+
 /** #1 de la ronda para un mazo: menor promedio; a igualdad, menos errores. */
 async function topOfRound(
   db: SupabaseClient,
@@ -91,8 +135,8 @@ async function topOfRound(
 }
 
 /**
- * GET /api/cron/roll-day — liquida la ronda: por cada mazo, paga el pozo al #1
- * y lo reinicia. Protegido por CRON_SECRET (los disparadores lo mandan como
+ * GET /api/cron/roll-day — liquida la ronda: por cada mazo, paga el pozo al
+ * ganador (sorteo desde DRAW_START_ROUND, el #1 antes) y lo reinicia. Protegido por CRON_SECRET (los disparadores lo mandan como
  * Bearer). Idempotente por (round_date, deck) vía round_settlements.
  *
  * Está escrito para pagar en segundos, no en minutos: los tres mazos se
@@ -170,12 +214,12 @@ export async function GET(req: Request) {
   // 2. Pozo y ganador de cada mazo, todo a la vez.
   const plans: DeckPlan[] = await Promise.all(
     decks.map(async (deck): Promise<DeckPlan> => {
-      const [pot, top] = await Promise.all([readPot(deck), topOfRound(db, deck, round)]);
+      const [pot, top] = await Promise.all([readPot(deck), winnerOfRound(db, deck, round)]);
       return {
         deck,
         pot,
-        winner: top.row?.profiles?.wallet_address ?? null,
-        winnerProfileId: top.row?.profile_id ?? null,
+        winner: top.wallet,
+        winnerProfileId: top.profileId,
         queryFailed: top.failed,
       };
     })

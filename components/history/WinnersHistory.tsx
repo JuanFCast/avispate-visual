@@ -6,6 +6,7 @@ import { formatMs } from "@/lib/game";
 import { useI18n } from "@/lib/i18n/client";
 import { fmtRoundDate } from "@/lib/i18n/date";
 import type { MessageKey } from "@/lib/i18n";
+import DrawProof from "./DrawProof";
 
 const PAGE_SIZE = 15;
 
@@ -21,6 +22,10 @@ export interface HistoryRound {
   errors: number | null;
   txHash: string | null;
   payout: "paid" | "pending" | "rollover";
+  /** Cómo se decidió: sorteo de boletos o el #1 (regla anterior). */
+  rule: "draw" | "top";
+  totalTickets: number | null;
+  winningTicket: number | null;
 }
 
 interface Page {
@@ -133,8 +138,19 @@ export default function WinnersHistory() {
                     {name ? t("hist.winner") : t("hist.no_winner")}
                   </small>
                   <strong className="hist-winner-name">
-                    {name ?? t("hist.nobody")}
+                    {name ??
+                      t(round.rule === "draw" ? "hist.nobody_draw" : "hist.nobody")}
                   </strong>
+                  {round.rule === "draw" &&
+                    round.winningTicket !== null &&
+                    round.totalTickets !== null && (
+                      <small className="hist-result">
+                        {t("hist.draw.ticket", {
+                          n: round.winningTicket,
+                          total: round.totalTickets,
+                        })}
+                      </small>
+                    )}
                   {round.averageMs !== null && (
                     <small className="hist-result">
                       {t("hist.time", { time: formatMs(round.averageMs) })}
@@ -144,6 +160,10 @@ export default function WinnersHistory() {
                   )}
                 </span>
               </div>
+
+              {round.rule === "draw" && round.totalTickets !== null && (
+                <DrawProof round={round.roundDate} deck={round.deck} />
+              )}
 
               {round.txHash && (
                 <a

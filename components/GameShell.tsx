@@ -21,7 +21,12 @@ import {
   usePayToPlay,
   type PlayStage,
 } from "@/lib/pay";
-import { fmtUsdt, refreshLeaderboard, useFreePlays } from "@/lib/round";
+import {
+  fmtUsdt,
+  refreshLeaderboard,
+  refreshLiveDraw,
+  useFreePlays,
+} from "@/lib/round";
 import { FEE_AMOUNT } from "@/lib/contracts";
 import { BLOCKING_LIMITS, type SendOutcome } from "@/lib/submit";
 import {
@@ -316,6 +321,8 @@ export default function GameShell() {
   // Info on-chain de la partida en curso: toda jugada tiene su transacción.
   // Refs porque se leen dentro de timeouts.
   const txHashRef = useRef("");
+  /** La jugada en curso consumió la gratis del día (no da boletos). */
+  const wasFreeRef = useRef<boolean | null>(null);
   const playerRef = useRef("");
 
   // Estado vivo de la partida: se lee dentro de timeouts/intervalos sin
@@ -530,7 +537,7 @@ export default function GameShell() {
           alias: alias || undefined,
         });
 
-      const { txHash, player, presence } = await playForDeck(
+      const { txHash, player, presence, wasFree } = await playForDeck(
         deck,
         setPayStage,
         confirmed,
@@ -538,6 +545,8 @@ export default function GameShell() {
       );
       txHashRef.current = txHash;
       playerRef.current = player;
+      // Para la pantalla de resultados: la gratis no da boletos del sorteo.
+      wasFreeRef.current = wasFree;
 
       const receipt = guardar(txHash, player);
 
@@ -881,7 +890,10 @@ export default function GameShell() {
       // que el jugador vuelva al lobby. Invalidar no basta — el top no está
       // montado durante los resultados, así que quedaría marcado como viejo
       // y el jugador volvería sin verse.
-      await refreshLeaderboard(queryClient, deckSize);
+      await Promise.all([
+        refreshLeaderboard(queryClient, deckSize),
+        refreshLiveDraw(queryClient, deckSize),
+      ]);
       refetchFreePlays();
     };
   }
@@ -1175,6 +1187,7 @@ export default function GameShell() {
             isNewRecord={isNewRecord}
             payStage={payStage}
             nextFree={entitlementReady && freeByDeck[deckSize]}
+            wasFree={wasFreeRef.current}
             onPlayAgain={() => handleStart(deckSize)}
             onChangePlayer={() => setPhase("setup")}
           />

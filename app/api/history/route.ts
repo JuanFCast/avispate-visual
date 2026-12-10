@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
+import { isDrawRound } from "@/lib/draw-rules";
 
 const DEFAULT_LIMIT = 15;
 const MAX_LIMIT = 50;
@@ -81,11 +82,34 @@ export async function GET(req: Request) {
       }
     }
 
+    // Rondas por sorteo: boleto ganador y total, para decir cómo se decidió.
+    // Si la tabla aún no existe o falla, el historial sigue sin ese detalle.
+    const draws = new Map<string, { total: number; ticket: number | null }>();
+    const drawRounds = [...new Set(rows.map((r) => r.round_date))].filter(isDrawRound);
+    if (drawRounds.length > 0) {
+      const { data: drawData } = await db
+        .from("round_draws")
+        .select("round_date, deck_size, total_tickets, winning_ticket")
+        .in("round_date", drawRounds);
+      for (const d of drawData ?? []) {
+        draws.set(`${d.round_date}|${d.deck_size}`, {
+          total: d.total_tickets as number,
+          ticket: (d.winning_ticket as number | null) ?? null,
+        });
+      }
+    }
+
     const history = rows.map((r) => {
       const score = r.winner_profile_id
         ? scores.get(key(r.round_date, r.deck_size, r.winner_profile_id))
         : undefined;
+      const draw = draws.get(`${r.round_date}|${r.deck_size}`);
       return {
+        // Cómo se decidió: "draw" (sorteo, con su prueba en /api/draw) o
+        // "top" (el #1, la regla de antes de DRAW_START_ROUND).
+        rule: isDrawRound(r.round_date) ? ("draw" as const) : ("top" as const),
+        totalTickets: draw?.total ?? null,
+        winningTicket: draw?.ticket ?? null,
         roundDate: r.round_date,
         deck: r.deck_size,
         prizeUnits: r.amount_units === null ? null : String(r.amount_units),

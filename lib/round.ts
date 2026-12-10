@@ -132,6 +132,7 @@ export function useRoundClock(deck: number): RoundClock {
   // Cambio de ronda: TODO lo del día anterior que quedaba en caché ya no vale.
   //
   //   ["leaderboard"]  el ranking vuelve a empezar vacío
+  //   ["draw"]         los boletos también: cada ronda tiene su sorteo
   //   ["readContract"] el pozo se pagó y se resembró, y la jugada gratis del
   //                    día se renovó — ambos se leen del contrato
   //
@@ -147,6 +148,7 @@ export function useRoundClock(deck: number): RoundClock {
     if (!roundId) return;
     if (lastRound.current && lastRound.current !== roundId) {
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      queryClient.invalidateQueries({ queryKey: ["draw"] });
       queryClient.invalidateQueries({ queryKey: ["readContract"] });
     }
     lastRound.current = roundId;
@@ -247,6 +249,70 @@ export async function refreshLeaderboard(
     queryFn: () => fetchLeaderboard(deck, true),
     staleTime: 0,
   });
+}
+
+/* --------------------------- Boletos del sorteo ---------------------------- */
+
+/** Un jugador con boletos en la ronda abierta (respuesta de `/api/draw`). */
+export interface DrawHolder {
+  alias: string;
+  /** Solo para reconocer "tú"; nunca se muestra (regla de MiniPay). */
+  walletAddress: string | null;
+  tickets: number;
+  games: number;
+}
+
+export interface LiveDraw {
+  round: string;
+  deck: number;
+  /** Esta ronda se liquida por sorteo (`isDrawRound`). */
+  drawActive: boolean;
+  total: number;
+  holders: DrawHolder[];
+}
+
+async function fetchLiveDraw(deck: number, fresh = false): Promise<LiveDraw> {
+  const bust = fresh ? `&fresh=${Date.now()}` : "";
+  const res = await fetch(`/api/draw?deck=${deck}${bust}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("draw_fetch_failed");
+  return (await res.json()) as LiveDraw;
+}
+
+/** Boletos de hoy para un mazo, con queryKey estable ["draw", deck]. */
+export function useLiveDraw(deck: number) {
+  return useQuery({
+    queryKey: ["draw", deck],
+    queryFn: () => fetchLiveDraw(deck),
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+}
+
+/** Igual que `refreshLeaderboard`: al terminar una partida, que ya se vea. */
+export async function refreshLiveDraw(
+  queryClient: QueryClient,
+  deck: number
+): Promise<void> {
+  await queryClient.fetchQuery({
+    queryKey: ["draw", deck],
+    queryFn: () => fetchLiveDraw(deck, true),
+    staleTime: 0,
+  });
+}
+
+/** Boletos de esta persona en la lista; 0 si no aparece. */
+export function myTickets(
+  holders: DrawHolder[],
+  wallet: string,
+  alias: string | null
+): number {
+  const me = wallet.toLowerCase();
+  const found = holders.find(
+    (h) =>
+      (me && h.walletAddress && h.walletAddress.toLowerCase() === me) ||
+      (alias && h.alias === alias)
+  );
+  return found?.tickets ?? 0;
 }
 
 /** Pozo actual del mazo en unidades del token (undefined mientras carga). */

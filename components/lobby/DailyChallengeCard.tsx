@@ -2,11 +2,23 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { fmtUsdt, roundCopy, useDeckPot, useRoundClock } from "@/lib/round";
+import {
+  fmtUsdt,
+  myTickets,
+  roundCopy,
+  useDeckPot,
+  useLiveDraw,
+  useRoundClock,
+} from "@/lib/round";
 import { useIsMiniPay } from "@/lib/minipay";
+import { useProfile } from "@/lib/profile-context";
+import { useActiveWallet } from "@/lib/wallet";
+import { DRAW_START_ROUND, isDrawRound, MAX_TICKETS_PER_GAME } from "@/lib/draw-rules";
+import { previousRoundId } from "@/lib/round-time";
+import { fmtRoundDate } from "@/lib/i18n/date";
 import { FEE_AMOUNT } from "@/lib/contracts";
 import type { PlayStage } from "@/lib/pay";
-import { useT } from "@/lib/i18n/client";
+import { useI18n, useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 import { shortAddress } from "@/lib/wallet";
 import type { PayBlock } from "../GameShell";
@@ -89,6 +101,31 @@ export default function DailyChallengeCard({
   const clock = useRoundClock(deckSize);
   const clockCopy = roundCopy(clock, t);
   const inMiniPay = useIsMiniPay();
+  const { lang } = useI18n();
+  const { alias } = useProfile();
+  const { address } = useActiveWallet();
+  const drawActive = clock.roundId ? isDrawRound(clock.roundId) : false;
+  const { data: draw, status: drawStatus } = useLiveDraw(deckSize);
+
+  /**
+   * La línea de boletos bajo el premio. Antes del primer sorteo anuncia el
+   * cambio (con la fecha en que abre esa ronda, hora de Colombia); después
+   * dice cuántos boletos hay en juego y cuántos son tuyos.
+   */
+  const ticketsLine = !drawActive
+    ? t("lobby.draw.soon", {
+        date: fmtRoundDate(previousRoundId(DRAW_START_ROUND), lang),
+      })
+    : drawStatus !== "success" || !draw
+      ? " "
+      : draw.total === 0
+        ? t("lobby.draw.none")
+        : (() => {
+            const mine = myTickets(draw.holders, address || "", alias);
+            return mine > 0
+              ? t("lobby.draw.total_mine", { total: draw.total, mine })
+              : t("lobby.draw.total", { total: draw.total });
+          })();
 
   /**
    * El texto del bloqueo, con la dirección abreviada cuando ayuda a reconocerla.
@@ -141,7 +178,11 @@ export default function DailyChallengeCard({
       <div className="lobby-action">
         <span className="lobby-tag">{t("lobby.tag")}</span>
         <h2 className="lobby-title">{t("lobby.title")}</h2>
-        <p className="lobby-support">{t("lobby.support")}</p>
+        <p className="lobby-support">
+          {t(drawActive ? "lobby.support.draw" : "lobby.support", {
+            max: MAX_TICKETS_PER_GAME,
+          })}
+        </p>
 
         {/* Altura reservada: el monto llega async y no debe saltar el layout. */}
         <div className="lobby-prize">
@@ -163,6 +204,8 @@ export default function DailyChallengeCard({
                   {clockCopy.secondary}
                 </button>
               )}
+              {/* Siempre una línea (aunque cargue) para que el bloque no salte. */}
+              <span className="lobby-prize-tickets">{ticketsLine}</span>
             </>
           ) : (
             <span className="lobby-prize-label">

@@ -688,7 +688,7 @@ export const en = {
   "lb.title": "Today's ranking · deck {deck}",
   "lb.loading": "Loading ranking…",
   "lb.error": "We couldn't load the ranking.",
-  "lb.empty": "No scores today yet. Be the first and take the pot!",
+  "lb.empty": "No scores today yet. Be the first!",
   "lb.no_wallet": "no wallet",
   "lb.err": "err",
   "lb.total": "total",
@@ -701,7 +701,7 @@ export const en = {
   /* -------------------------------- Historial ---------------------------- */
   "history.title": "Winners history",
   "history.lead":
-    "Each round closes at 7:00 p.m. (Colombia) and the #1 of each deck takes the pot.",
+    "Each round closes at 7:00 p.m. (Colombia). Since {date}, each deck's pot is drawn among the tickets from paid games; before that, the #1 took it.",
   "history.link.ranking": "See today's ranking",
   "hist.error": "We couldn't load the winners.",
   "hist.empty": "No winners yet. The first one shows up when a round closes.",
@@ -839,10 +839,54 @@ export const en = {
   /* ------------------------ Formulario suelto (legacy) ------------------- */
   "form.pay_and_play": "Pay 0.10 USDT and play",
   "form.hint.free":
-    "Your first game of the day on this deck is free. The #1 takes the pot!",
+    "Your first game of the day on this deck is free.",
   "form.hint.paid":
     "You already used today's free game on this deck. 80% of your payment goes to the pot.",
   "form.hint.tail": "Every miss adds 1 second, so keep your eyes sharp! 🐝",
+
+  /* ---------------------------- Sorteo del pozo -------------------------- */
+  // Desde DRAW_START_ROUND el pozo se sortea entre boletos de partidas pagadas
+  // (lib/draw-rules.ts). La gratis cuenta para el ranking, no para el pozo.
+  "lobby.support.draw":
+    "Find the matches and burn your deck. Every paid game earns 1 to {max} tickets for today's prize draw — the faster, the more.",
+  "lobby.draw.soon":
+    "🎟 New from {date}, 7 p.m. (Colombia): the prize is drawn among paid games.",
+  "lobby.draw.none": "🎟 No tickets yet. A paid game gets you in the draw.",
+  "lobby.draw.total": "🎟 {total} tickets in today's draw",
+  "lobby.draw.total_mine": "🎟 {total} tickets in today's draw · {mine} yours",
+  "cta.free.support.draw":
+    "Your free game is ready. It counts for the ranking, not the prize draw.",
+  "cta.paid.support.draw":
+    "Entry {fee} USDT · 1 to {max} draw tickets · 80% goes to the prize.",
+  "results.draw.free":
+    "Free games don't enter the prize draw. Play for {fee} USDT to earn 1 to {max} tickets.",
+  "results.draw.paid": "🎟 You earned {n} tickets for today's draw!",
+  "results.draw.paid_one": "🎟 You earned 1 ticket for today's draw!",
+  "lb.pot_label.draw": "🎟 Today's prize · drawn at 7 p.m. (Colombia)",
+  "lb.draw.total": "🎟 {total} tickets in play",
+  "lb.tickets_aria": "{n} tickets in today's draw",
+  "lb.draw.title": "In today's draw",
+  "lb.draw.rule":
+    "Each paid game earns 1 ticket, +1 at {a} s per card or less, +1 more at {b} s or less (max {max} per game). Free games don't enter. One ticket wins the whole pot.",
+  "lb.draw.empty": "Nobody has tickets yet. A paid game gets you in.",
+  "lb.draw.chance": "{pct}% chance",
+  "hist.draw.ticket": "🎟 Ticket {n} of {total}",
+  "hist.nobody_draw": "No paid games: the prize rolls over",
+  "hist.draw.show": "How was it drawn?",
+  "hist.draw.hide": "Hide the draw",
+  "hist.draw.error": "We couldn't load this draw.",
+  "hist.draw.how_block":
+    "Seed = keccak256(hash of the first Celo block at or after 00:00 UTC ‖ deck). Winning ticket = seed mod total. Tickets are numbered from 0, ordered by game transaction.",
+  "hist.draw.how_fallback":
+    "The network didn't let us read the closing block, so the backup seed was used: keccak256 of the round, the deck and the exact ticket list.",
+  "hist.draw.how_none": "No paid games, so there was no draw and the prize rolled over.",
+  "hist.draw.block": "Block",
+  "hist.draw.seed": "Seed",
+  "hist.draw.tickets": "Tickets",
+  "hist.draw.winning": "Winner",
+  "hist.draw.winning_value": "ticket {n} of {total}",
+  "hist.draw.range_one": "ticket {from}",
+  "hist.draw.range": "tickets {from}–{to}",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1471,7 +1515,7 @@ export const es: Record<MessageKey, string> = {
   "lb.title": "Ranking de hoy · mazo {deck}",
   "lb.loading": "Cargando ranking…",
   "lb.error": "No se pudo cargar el ranking.",
-  "lb.empty": "Aún no hay marcas hoy. ¡Sé el primero y gana el pozo!",
+  "lb.empty": "Aún no hay marcas hoy. ¡Sé el primero!",
   "lb.no_wallet": "sin wallet",
   "lb.err": "err",
   "lb.total": "total",
@@ -1484,7 +1528,7 @@ export const es: Record<MessageKey, string> = {
   /* -------------------------------- Historial ---------------------------- */
   "history.title": "Historial de ganadores",
   "history.lead":
-    "Cada ronda cierra a las 7:00 p. m. (Colombia) y el #1 de cada mazo se lleva el pozo.",
+    "Cada ronda cierra a las 7:00 p. m. (Colombia). Desde el {date}, el pozo de cada mazo se sortea entre los boletos de las partidas pagadas; antes se lo llevaba el #1.",
   "history.link.ranking": "Ver el ranking de hoy",
   "hist.error": "No pudimos cargar los ganadores.",
   "hist.empty": "Aún no hay ganadores. El primero aparecerá al cerrar una ronda.",
@@ -1617,8 +1661,50 @@ export const es: Record<MessageKey, string> = {
   /* ------------------------ Formulario suelto (legacy) ------------------- */
   "form.pay_and_play": "Pagar 0.10 USDT y jugar",
   "form.hint.free":
-    "Tu primera jugada del día en este mazo es gratis. ¡El #1 se lleva el pozo!",
+    "Tu primera jugada del día en este mazo es gratis.",
   "form.hint.paid":
     "Ya usaste tu jugada gratis de hoy en este mazo. El 80% de tu pago va al pozo.",
   "form.hint.tail": "Cada error suma 1 segundo, ¡así que ojo avispa! 🐝",
+
+  /* ---------------------------- Sorteo del pozo -------------------------- */
+  "lobby.support.draw":
+    "Encuentra las parejas y gasta tu mazo. Cada partida pagada te da de 1 a {max} boletos para el sorteo del premio de hoy: entre más rápido, más boletos.",
+  "lobby.draw.soon":
+    "🎟 Nuevo desde el {date}, 7 p. m. (Colombia): el premio se sortea entre las partidas pagadas.",
+  "lobby.draw.none": "🎟 Aún no hay boletos. Una partida pagada te mete al sorteo.",
+  "lobby.draw.total": "🎟 {total} boletos en el sorteo de hoy",
+  "lobby.draw.total_mine": "🎟 {total} boletos en el sorteo de hoy · {mine} tuyos",
+  "cta.free.support.draw":
+    "Tu partida gratis está lista. Cuenta para el ranking, no para el sorteo del premio.",
+  "cta.paid.support.draw":
+    "Entrada {fee} USDT · de 1 a {max} boletos · 80% va al premio.",
+  "results.draw.free":
+    "Las partidas gratis no entran al sorteo del premio. Juega por {fee} USDT y gana de 1 a {max} boletos.",
+  "results.draw.paid": "🎟 ¡Ganaste {n} boletos para el sorteo de hoy!",
+  "results.draw.paid_one": "🎟 ¡Ganaste 1 boleto para el sorteo de hoy!",
+  "lb.pot_label.draw": "🎟 Premio de hoy · se sortea a las 7 p. m. (Colombia)",
+  "lb.draw.total": "🎟 {total} boletos en juego",
+  "lb.tickets_aria": "{n} boletos en el sorteo de hoy",
+  "lb.draw.title": "En el sorteo de hoy",
+  "lb.draw.rule":
+    "Cada partida pagada da 1 boleto, +1 con {a} s por carta o menos y +1 más con {b} s o menos (máximo {max} por partida). Las gratis no entran. Un boleto se lleva todo el pozo.",
+  "lb.draw.empty": "Nadie tiene boletos todavía. Una partida pagada te mete.",
+  "lb.draw.chance": "{pct}% de chance",
+  "hist.draw.ticket": "🎟 Boleto {n} de {total}",
+  "hist.nobody_draw": "Sin partidas pagadas: el premio se acumula",
+  "hist.draw.show": "¿Cómo se sorteó?",
+  "hist.draw.hide": "Ocultar el sorteo",
+  "hist.draw.error": "No pudimos cargar este sorteo.",
+  "hist.draw.how_block":
+    "Semilla = keccak256(hash del primer bloque de Celo en o después de las 00:00 UTC ‖ mazo). Boleto ganador = semilla mod total. Los boletos se numeran desde 0, ordenados por la transacción de cada partida.",
+  "hist.draw.how_fallback":
+    "La red no dejó leer el bloque de cierre, así que se usó la semilla de respaldo: keccak256 de la ronda, el mazo y la lista exacta de boletos.",
+  "hist.draw.how_none": "No hubo partidas pagadas: no hubo sorteo y el premio se acumuló.",
+  "hist.draw.block": "Bloque",
+  "hist.draw.seed": "Semilla",
+  "hist.draw.tickets": "Boletos",
+  "hist.draw.winning": "Ganador",
+  "hist.draw.winning_value": "boleto {n} de {total}",
+  "hist.draw.range_one": "boleto {from}",
+  "hist.draw.range": "boletos {from}–{to}",
 };

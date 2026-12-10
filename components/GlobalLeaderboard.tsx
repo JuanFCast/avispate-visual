@@ -9,10 +9,18 @@ import {
   roundCopy,
   useDeckPot,
   useLeaderboard,
+  useLiveDraw,
   useRoundClock,
+  type DrawHolder,
   type LeaderboardEntry as Entry,
 } from "@/lib/round";
-import { useT } from "@/lib/i18n/client";
+import {
+  isDrawRound,
+  MAX_TICKETS_PER_GAME,
+  TICKET_BONUS_MS,
+} from "@/lib/draw-rules";
+import { useI18n } from "@/lib/i18n/client";
+import type { Lang } from "@/lib/i18n";
 
 interface Props {
   /** Mazo con el que abre; el usuario puede cambiar de pestaña. */
@@ -21,8 +29,14 @@ interface Props {
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
+/** 7000 → "7.0" (en) o "7,0" (es). */
+function fmtSeconds(ms: number, lang: Lang): string {
+  const v = (ms / 1000).toFixed(1);
+  return lang === "es" ? v.replace(".", ",") : v;
+}
+
 export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
-  const t = useT();
+  const { t, lang } = useI18n();
   const [deck, setDeck] = useState(initialDeck);
   useEffect(() => {
     setDeck(initialDeck);
@@ -36,6 +50,26 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
 
   const { data: entries = [], status } = useLeaderboard(deck);
   const { potUnits, potEnabled } = useDeckPot(deck);
+  const drawActive = clock.roundId ? isDrawRound(clock.roundId) : false;
+  const { data: draw } = useLiveDraw(deck);
+  const holders = drawActive && draw ? draw.holders : [];
+
+  /** Boletos de una fila del ranking (por billetera; el alias de respaldo). */
+  function ticketsOf(entry: Entry): number {
+    const h = holders.find(
+      (x) =>
+        (entry.walletAddress &&
+          x.walletAddress &&
+          x.walletAddress.toLowerCase() === entry.walletAddress.toLowerCase()) ||
+        (!entry.walletAddress && x.alias === entry.alias)
+    );
+    return h?.tickets ?? 0;
+  }
+
+  function holderIsMe(h: DrawHolder): boolean {
+    if (me && h.walletAddress && h.walletAddress.toLowerCase() === me) return true;
+    return Boolean(alias && h.alias === alias);
+  }
 
   function isMe(entry: Entry): boolean {
     if (me && entry.walletAddress && entry.walletAddress.toLowerCase() === me)
@@ -66,9 +100,16 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
 
       {potEnabled && (
         <div className="pot-banner">
-          <span className="pot-label">{t("lb.pot_label")}</span>
+          <span className="pot-label">
+            {t(drawActive ? "lb.pot_label.draw" : "lb.pot_label")}
+          </span>
           <span className="pot-amount">{fmtUsdt(potUnits as bigint | undefined)} USDT</span>
           <span className="pot-timer">⏳ {clockCopy.primary}</span>
+          {drawActive && draw && (
+            <span className="pot-tickets">
+              {t("lb.draw.total", { total: draw.total })}
+            </span>
+          )}
           {clockCopy.retry && (
             <button
               type="button"
@@ -104,6 +145,15 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
                     {isMe(entry) && (
                       <span className="lb-you">{t("top3.you")}</span>
                     )}
+                    {/* Sin insignia en cero: la ausencia ya lo dice. */}
+                    {ticketsOf(entry) > 0 && (
+                      <span
+                        className="lb-tickets"
+                        aria-label={t("lb.tickets_aria", { n: ticketsOf(entry) })}
+                      >
+                        🎟{ticketsOf(entry)}
+                      </span>
+                    )}
                   </span>
                   {/* Sin dirección, ni recortada: MiniPay prohíbe mostrarla
                       en cualquier parte. La dirección solo sirve para `isMe`. */}
@@ -121,6 +171,51 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
             );
           })}
         </ol>
+      )}
+
+      {/* Quién entra al sorteo de hoy. El ranking de arriba es por tiempo y
+          solo da gloria; esta lista es la que decide el pozo, y por eso se
+          muestra entera, también a quien pagó pero fue lento. */}
+      {drawActive && draw && (
+        <section className="draw-holders" aria-label={t("lb.draw.title")}>
+          <h3 className="lb-title">{t("lb.draw.title")}</h3>
+          <p className="draw-rule">
+            {t("lb.draw.rule", {
+              max: MAX_TICKETS_PER_GAME,
+              a: fmtSeconds(TICKET_BONUS_MS[0], lang),
+              b: fmtSeconds(TICKET_BONUS_MS[1], lang),
+            })}
+          </p>
+          {draw.holders.length === 0 ? (
+            <p className="empty-note">{t("lb.draw.empty")}</p>
+          ) : (
+            <ul className="draw-list">
+              {draw.holders.map((h, i) => (
+                <li
+                  key={`${h.alias}-${i}`}
+                  className={`draw-row${holderIsMe(h) ? " me" : ""}`}
+                >
+                  <span className="draw-name">
+                    {h.alias}
+                    {holderIsMe(h) && (
+                      <span className="lb-you">{t("top3.you")}</span>
+                    )}
+                  </span>
+                  <span className="draw-count">
+                    🎟 {h.tickets}
+                    <small>
+                      {t("lb.draw.chance", {
+                        pct: ((h.tickets / draw.total) * 100).toFixed(
+                          h.tickets / draw.total < 0.1 ? 1 : 0
+                        ),
+                      })}
+                    </small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
     </div>
   );

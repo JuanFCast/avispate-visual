@@ -40,9 +40,11 @@ export function AboutEs() {
         <p>
           <strong>Reto diario.</strong> Mazos de 10, 15 y 20 cartas, cada uno
           con su propio pozo en USDT. Tienes una jugada gratis al día por mazo;
-          las siguientes cuestan 0,10 USDT. Quien tenga el mejor tiempo promedio
-          del día se lleva el pozo de ese mazo, que se paga solo a las 7:00 p.
-          m. (Colombia).
+          las siguientes cuestan 0,10 USDT. Cada partida pagada da de 1 a 3
+          boletos (más boletos entre más rápido juegues) y a las 7:00 p. m.
+          (Colombia) el pozo de cada mazo se sortea entre todos los boletos y se
+          paga solo. La partida gratis cuenta para el ranking, no para el
+          sorteo.
         </p>
         <p>
           <strong>Arena.</strong> Partidas en vivo de 2 a 4 personas, en salas
@@ -107,8 +109,10 @@ export function AboutEn() {
         <p>
           <strong>Daily challenge.</strong> Decks of 10, 15 and 20 cards, each
           with its own USDT pot. You get one free game a day per deck; after
-          that each game costs 0.10 USDT. The best average time of the day takes
-          that deck&apos;s pot, paid automatically at 7:00 p.m. (Colombia).
+          that each game costs 0.10 USDT. Every paid game earns 1 to 3 tickets
+          (more tickets the faster you play), and at 7:00 p.m. (Colombia) each
+          deck&apos;s pot is drawn among all tickets and paid automatically. The
+          free game counts for the ranking, not for the draw.
         </p>
         <p>
           <strong>Arena.</strong> Live matches for 2 to 4 people, in quick rooms

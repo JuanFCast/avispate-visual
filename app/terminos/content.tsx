@@ -8,8 +8,32 @@
  * servidor: el jugador recibe HTML y cero JS por ellos.
  */
 
-export const LAST_UPDATED_ES = "Última actualización: 24 de octubre de 2026";
-export const LAST_UPDATED_EN = "Last updated: 24 October 2026";
+import {
+  DRAW_START_ROUND,
+  MAX_TICKETS_PER_GAME,
+  TICKET_BONUS_MS,
+} from "@/lib/draw-rules";
+import { previousRoundId } from "@/lib/round-time";
+
+export const LAST_UPDATED_ES = "Última actualización: 9 de diciembre de 2026";
+export const LAST_UPDATED_EN = "Last updated: 9 December 2026";
+
+/*
+ * La regla del sorteo se lee de `lib/draw-rules.ts`, no se copia a mano: si la
+ * fecha o los umbrales cambian, los Términos cambian con ellos.
+ */
+const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+  "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+/** La ronda de inicio ABRE el día anterior a su id, a las 7:00 p. m. (Colombia). */
+const [DRAW_Y, DRAW_M, DRAW_D] = previousRoundId(DRAW_START_ROUND).split("-").map(Number);
+const DRAW_DATE_ES = `${DRAW_D} de ${MONTHS_ES[DRAW_M - 1]} de ${DRAW_Y}`;
+const DRAW_DATE_EN = `${DRAW_D} ${MONTHS_EN[DRAW_M - 1]} ${DRAW_Y}`;
+const SEC_A_ES = (TICKET_BONUS_MS[0] / 1000).toFixed(1).replace(".", ",");
+const SEC_B_ES = (TICKET_BONUS_MS[1] / 1000).toFixed(1).replace(".", ",");
+const SEC_A_EN = (TICKET_BONUS_MS[0] / 1000).toFixed(1);
+const SEC_B_EN = (TICKET_BONUS_MS[1] / 1000).toFixed(1);
 
 const POT_URL =
   "https://celoscan.io/address/0x48089fBD48576390bfd68d106d21715200E0207f";
@@ -48,9 +72,10 @@ export function TermsEs() {
           Avíspate es un juego diario de agilidad visual sobre la red Celo,
           hecho por Casgo Studio, un estudio independiente. Cada carta comparte
           exactamente un símbolo con la anterior: lo encuentras, lo tocas, y
-          sigues. Gana quien gaste todo el mazo en el menor tiempo promedio por
-          carta. Hay mazos de 10, 15 y 20 cartas, y cada uno tiene su propio
-          pozo en USDT. Avíspate no es operado ni respaldado por MiniPay, por
+          sigues. El ranking ordena a quien gaste todo el mazo en el menor tiempo
+          promedio por carta. Hay mazos de 10, 15 y 20 cartas, y cada uno tiene
+          su propio pozo en USDT, que se sortea cada día entre las partidas
+          pagadas (sección 5). Avíspate no es operado ni respaldado por MiniPay, por
           Celo ni por ninguno de los servicios que utiliza.
         </p>
       </section>
@@ -113,13 +138,44 @@ export function TermsEs() {
       <section className="profile-section legal-section">
         <h2 className="section-title">5. Premios del reto diario</h2>
         <p>
-          La ronda cierra a las 00:00 UTC. En cada mazo, quien tenga el mejor
-          tiempo promedio se lleva el pozo completo de ese mazo. Si nadie jugó
-          ese mazo en el día, el pozo se acumula para el siguiente.
+          La ronda cierra a las 00:00 UTC (7:00 p. m. de Colombia). Desde la
+          ronda que abre el {DRAW_DATE_ES} a las 7:00 p. m. (Colombia), el pozo
+          completo de cada mazo se sortea entre boletos:
+        </p>
+        <ul className="legal-list">
+          <li>
+            Cada partida pagada da 1 boleto, +1 si tu promedio por carta fue de{" "}
+            {SEC_A_ES} s o menos y +1 más si fue de {SEC_B_ES} s o menos, con un
+            máximo de {MAX_TICKETS_PER_GAME} boletos por partida. No hay límite
+            de partidas pagadas.
+          </li>
+          <li>
+            Las partidas gratis no dan boletos: cuentan para el ranking, no para
+            el pozo.
+          </li>
+          <li>
+            Los boletos se numeran desde 0, ordenados por el hash de la
+            transacción de cada partida. La semilla es keccak256 del hash del
+            primer bloque de Celo con marca de tiempo igual o posterior al
+            cierre, junto con el tamaño del mazo, y gana el boleto número
+            (semilla mod total de boletos). Ese bloque no existe hasta que la
+            ronda ya cerró. Si la red no permite leerlo, se usa una semilla de
+            respaldo calculada a partir de la ronda, el mazo y la lista exacta
+            de boletos. Publicamos el bloque, la semilla y la lista de boletos
+            de cada sorteo en el historial, para que cualquiera lo verifique.
+          </li>
+          <li>
+            Si un mazo no tiene boletos, no hay ganador y el pozo se acumula
+            para el día siguiente.
+          </li>
+        </ul>
+        <p>
+          Las rondas anteriores se liquidaron con la regla vigente cuando se
+          jugaron: el mejor tiempo promedio se llevaba el pozo.
         </p>
         <p>
           La liquidación es automática: un proceso envía el pago a la wallet
-          ganadora calculada a partir de los resultados registrados on-chain.
+          ganadora del sorteo.
           Ante un fallo técnico o de red, un pago puede demorarse o tener que
           reintentarse.
         </p>
@@ -170,8 +226,9 @@ export function TermsEs() {
         <p>
           No está permitido automatizar el juego, usar bots, ni operar varias
           wallets para acaparar jugadas gratis o pozos. Podemos excluir
-          resultados y retirar el acceso de wallets que muestren ese
-          comportamiento, sin aviso previo. Si crees que se te señaló por error,
+          resultados, excluir del sorteo y retirar el acceso de wallets que
+          muestren ese comportamiento, sin aviso previo; excluir una wallet del
+          sorteo no implica devolver lo que pagó. Si crees que se te señaló por error,
           escríbenos a <ContactLink />.
         </p>
       </section>
@@ -261,10 +318,11 @@ export function TermsEn() {
         <p>
           Avíspate is a daily visual reflex game on the Celo network, made by
           Casgo Studio, an independent studio. Every card shares exactly one
-          symbol with the one before it: find it, tap it, keep going. Whoever
-          clears the whole deck with the lowest average time per card wins.
-          There are decks of 10, 15 and 20 cards, and each one has its own pot
-          in USDT. Avíspate is not operated or endorsed by MiniPay, by Celo, or
+          symbol with the one before it: find it, tap it, keep going. The
+          ranking orders players by the lowest average time per card to clear
+          the whole deck. There are decks of 10, 15 and 20 cards, and each one
+          has its own pot in USDT, drawn every day among paid games (section
+          5). Avíspate is not operated or endorsed by MiniPay, by Celo, or
           by any of the services it uses.
         </p>
       </section>
@@ -328,13 +386,44 @@ export function TermsEn() {
       <section className="profile-section legal-section">
         <h2 className="section-title">5. Daily challenge prizes</h2>
         <p>
-          The round closes at 00:00 UTC. In each deck, whoever has the best
-          average time takes that deck&apos;s entire pot. If nobody played that
-          deck that day, the pot rolls over to the next one.
+          The round closes at 00:00 UTC (7:00 p.m. Colombia). Starting with the
+          round that opens on {DRAW_DATE_EN} at 7:00 p.m. (Colombia), each
+          deck&apos;s entire pot is drawn among tickets:
+        </p>
+        <ul className="legal-list">
+          <li>
+            Each paid game earns 1 ticket, +1 if your average per card was{" "}
+            {SEC_A_EN} s or less and +1 more if it was {SEC_B_EN} s or less, up
+            to {MAX_TICKETS_PER_GAME} tickets per game. There is no limit on
+            paid games.
+          </li>
+          <li>
+            Free games earn no tickets: they count for the ranking, not for the
+            pot.
+          </li>
+          <li>
+            Tickets are numbered from 0, ordered by the transaction hash of each
+            game. The seed is keccak256 of the hash of the first Celo block
+            whose timestamp is at or after the close, together with the deck
+            size, and the winner is ticket number (seed mod total tickets). That
+            block does not exist until the round has closed. If the network does
+            not let us read it, a backup seed computed from the round, the deck
+            and the exact ticket list is used. We publish the block, the seed
+            and the ticket list of every draw in the history so anyone can check
+            it.
+          </li>
+          <li>
+            If a deck has no tickets, there is no winner and the pot rolls over
+            to the next day.
+          </li>
+        </ul>
+        <p>
+          Earlier rounds were settled under the rule in force when they were
+          played: the best average time took the pot.
         </p>
         <p>
-          Settlement is automatic: a process sends the payment to the winning
-          wallet calculated from the results recorded on-chain. If something
+          Settlement is automatic: a process sends the payment to the wallet
+          that won the draw. If something
           fails technically or on the network, a payment may be delayed or have
           to be retried.
         </p>
@@ -384,8 +473,10 @@ export function TermsEn() {
         </p>
         <p>
           Automating the game, using bots, or running several wallets to hoard
-          free games or pots is not allowed. We may exclude results and withdraw
-          access from wallets that show that behaviour, without prior notice. If
+          free games or pots is not allowed. We may exclude results, exclude from
+          the draw and withdraw access from wallets that show that behaviour,
+          without prior notice; excluding a wallet from the draw does not mean
+          refunding what it paid. If
           you believe you were flagged by mistake, write to us at{" "}
           <ContactLink />.
         </p>

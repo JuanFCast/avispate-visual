@@ -5,7 +5,8 @@ import { useActiveWallet } from "@/lib/wallet";
 import { useEmbeddedWalletStatus } from "@/lib/embedded-wallet";
 import { useIsMiniPay } from "@/lib/minipay";
 import { FEE_AMOUNT } from "@/lib/contracts";
-import { fmtUsdt } from "@/lib/round";
+import { fmtUsdt, useRoundClock } from "@/lib/round";
+import { isDrawRound, MAX_TICKETS_PER_GAME } from "@/lib/draw-rules";
 import type { PlayStage } from "@/lib/pay";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
@@ -112,8 +113,19 @@ export default function HomeLobby({
     walletSessionAddress: profile.walletSessionAddress,
   });
 
+  // Desde que la ronda se sortea, la entrada dice qué compra: boletos. La
+  // decisión del CTA no cambia — solo la frase de apoyo de gratis y pagada.
+  const clock = useRoundClock(deckSize);
+  const drawActive = clock.roundId ? isDrawRound(clock.roundId) : false;
+  const supportKey: MessageKey =
+    drawActive && decision.support === "cta.free.support"
+      ? "cta.free.support.draw"
+      : drawActive && decision.support === "cta.paid.support"
+        ? "cta.paid.support.draw"
+        : decision.support;
+
   const baseCta: CtaState = {
-    support: t(decision.support, { fee }),
+    support: t(supportKey, { fee, max: MAX_TICKETS_PER_GAME }),
     label: t(decision.label, { fee }),
     disabled: decision.disabled,
     action: decision.action,
