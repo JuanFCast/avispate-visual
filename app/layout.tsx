@@ -3,9 +3,10 @@ import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/lib/privy-provider";
 import { getServerLang, getServerT } from "@/lib/i18n/server";
-import { SEASON_INIT_SCRIPT } from "@/lib/season";
+import { inChristmasWindow, SEASON_INIT_SCRIPT } from "@/lib/season";
 import Snow from "@/components/Snow";
 import SeasonSync from "@/components/SeasonSync";
+import SplashFiestas from "@/components/SplashFiestas";
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -44,6 +45,14 @@ export default async function RootLayout({
   // El idioma se resuelve en el servidor (cookie del jugador o el del
   // dispositivo), así que el HTML ya sale traducido y `lang` es el de verdad.
   const lang = await getServerLang();
+  const t = await getServerT();
+  // La entrada navideña solo viaja en el HTML cerca de la temporada (fecha del
+  // servidor, con un día de margen por las zonas horarias). El resto del año
+  // ni un byte; quien fuerce `?navidad=1` fuera de fecha ve el modo sin ella.
+  const now = Date.now();
+  const splashNear =
+    inChristmasWindow(new Date(now - 86_400_000)) ||
+    inChristmasWindow(new Date(now + 86_400_000));
 
   return (
     <html
@@ -84,6 +93,7 @@ export default async function RootLayout({
       <body>
         <Snow />
         <SeasonSync />
+        {splashNear && <SplashFiestas greeting={t("splash.greeting")} />}
         <Providers lang={lang}>{children}</Providers>
       </body>
     </html>

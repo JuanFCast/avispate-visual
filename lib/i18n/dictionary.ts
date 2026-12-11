@@ -844,6 +844,7 @@ export const en = {
     "You already used today's free game on this deck. 80% of your payment goes to the pot.",
   "form.hint.tail": "Every miss adds 1 second, so keep your eyes sharp! 🐝",
   /* ----------------------------- Modo navidad ---------------------------- */
+  "splash.greeting": "Happy holidays!",
   "season.aria": "Christmas mode",
   "season.on": "🎄 Christmas on",
   "season.off": "Christmas off",
@@ -1699,6 +1700,7 @@ export const es: Record<MessageKey, string> = {
     "Ya usaste tu jugada gratis de hoy en este mazo. El 80% de tu pago va al pozo.",
   "form.hint.tail": "Cada error suma 1 segundo, ¡así que ojo avispa! 🐝",
   /* ----------------------------- Modo navidad ---------------------------- */
+  "splash.greeting": "¡Felices fiestas!",
   "season.aria": "Modo navidad",
   "season.on": "🎄 Navidad encendida",
   "season.off": "Navidad apagada",

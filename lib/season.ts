@@ -18,6 +18,10 @@
 
 export const SEASON_KEY = "avispate:navidad"; // "on" | "off" | ausente = por fecha
 export const SEASON_EVENT = "avispate-season";
+/** sessionStorage: la entrada "¡Felices fiestas!" ya se vio en esta sesión. */
+export const SPLASH_KEY = "avispate:splash-fiestas";
+/** Lo que dura la entrada (components/SplashFiestas.tsx), con su salida. */
+export const SPLASH_MS = 2800;
 
 /** Del 1-dic al 10-ene, ambos incluidos (getMonth: 11 = diciembre). */
 export function inChristmasWindow(d: Date = new Date()): boolean {
@@ -27,14 +31,26 @@ export function inChristmasWindow(d: Date = new Date()): boolean {
 /**
  * La misma regla que `isChristmas()`, en una línea para el `<head>`. Si cambias
  * una, cambia la otra.
+ *
+ * Además enciende la entrada "¡Felices fiestas!" (`data-splash`) UNA vez por
+ * sesión. Se apaga sola a los SPLASH_MS (contados desde el primer cuadro con
+ * la página ya armada, no desde que corre el script: en un celular lento la
+ * animación empieza tarde y no debe cortarse) o al primer toque; en los dos casos
+ * pasa primero por `data-splash="out"` (300 ms de salida en los que la capa
+ * sigue tapando), para que ese toque no caiga en un botón de la app.
  */
 export const SEASON_INIT_SCRIPT =
-  `try{var q=new URLSearchParams(location.search).get('navidad');` +
+  `try{var r=document.documentElement,q=new URLSearchParams(location.search).get('navidad');` +
   `if(q==='1')localStorage.setItem('${SEASON_KEY}','on');` +
   `else if(q==='0')localStorage.setItem('${SEASON_KEY}','off');` +
   `var p=localStorage.getItem('${SEASON_KEY}'),d=new Date(),` +
   `w=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=10);` +
-  `if(p==='on'||(p!=='off'&&w))document.documentElement.dataset.season='navidad'}catch(e){}`;
+  `if(p==='on'||(p!=='off'&&w)){r.dataset.season='navidad';` +
+  `if(!sessionStorage.getItem('${SPLASH_KEY}')){sessionStorage.setItem('${SPLASH_KEY}','1');r.dataset.splash='1';` +
+  `var e=function(){if(r.dataset.splash==='1'){r.dataset.splash='out';setTimeout(function(){delete r.dataset.splash},300)}};` +
+  `var s=function(){requestAnimationFrame(function(){setTimeout(e,${SPLASH_MS - 300})})};` +
+  `document.readyState==='loading'?addEventListener('DOMContentLoaded',s):s();` +
+  `addEventListener('pointerdown',e,{capture:true,once:true})}}}catch(x){}`;
 
 function readPref(): string | null {
   try {
