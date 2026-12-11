@@ -10,6 +10,7 @@ import {
 import type { ChainCard, PlacedSymbol } from "@/lib/game";
 import { useT } from "@/lib/i18n/client";
 import CardView from "./CardView";
+import BeeLogo from "./BeeLogo";
 
 /* ---------------------------------------------------------------------- */
 /* Primera visita: clave versionada en localStorage.                       */
@@ -280,8 +281,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
     >
       <div className="howto-inner">
         <header className="howto-top">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-avispate.webp" alt="" className="howto-logo" />
+          <BeeLogo className="howto-logo" />
           <div
             className="howto-progress"
             aria-label={t("howto.progress", { n: index + 1 })}

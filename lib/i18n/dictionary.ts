@@ -599,7 +599,7 @@ export const en = {
   /* --------------------------------- Premios ----------------------------- */
   "prizes.title": "Your prizes",
   "prizes.note":
-    "Prizes are sent automatically to your wallet: the daily challenge at 7:00 p.m. (Colombia), the Arena as soon as the match ends.",
+    "Prizes are sent automatically to your wallet: the daily challenge when the round closes ({time}), the Arena as soon as the match ends.",
   "prizes.empty": "No wins yet. Keep playing to take the pot!",
   "prizes.deck": "Deck {deck}",
   "prizes.arena": "Arena",
@@ -701,7 +701,7 @@ export const en = {
   /* -------------------------------- Historial ---------------------------- */
   "history.title": "Winners history",
   "history.lead":
-    "Each round closes at 7:00 p.m. (Colombia). Since {date}, each deck's pot is drawn among the tickets from paid games; before that, the #1 took it.",
+    "Each round closes at 00:00 UTC. Since the round of {date}, each deck's pot is drawn among the tickets from paid games; before that, the #1 took it.",
   "history.link.ranking": "See today's ranking",
   "hist.error": "We couldn't load the winners.",
   "hist.empty": "No winners yet. The first one shows up when a round closes.",
@@ -811,7 +811,7 @@ export const en = {
   "stats.how.1a": "The day on this panel is the",
   "stats.how.1strong": "round",
   "stats.how.1b":
-    ": from 7:00 p.m. to 7:00 p.m. Colombia time, same as the prizes. The amounts come from the contract and from rounds already settled, so they line up with the",
+    ": from 00:00 to 00:00 UTC, same as the prizes. The amounts come from the contract and from rounds already settled, so they line up with the",
   "stats.how.1link": "winners history",
   "stats.how.2a": "Visits, country, device and failed transactions are",
   "stats.how.2strong": "not",
@@ -843,6 +843,39 @@ export const en = {
   "form.hint.paid":
     "You already used today's free game on this deck. 80% of your payment goes to the pot.",
   "form.hint.tail": "Every miss adds 1 second, so keep your eyes sharp! 🐝",
+  /* ----------------------------- Modo navidad ---------------------------- */
+  "season.aria": "Christmas mode",
+  "season.on": "🎄 Christmas on",
+  "season.off": "Christmas off",
+  /* ------------------- ¿Cómo funciona el sorteo? (3 pasos) --------------- */
+  "draw.how.open": "How does the draw work?",
+  "draw.how.aria": "How the prize draw works",
+  "draw.how.progress": "Step {n} of 3",
+  "draw.how.kicker": "STEP {n} OF 3",
+  "draw.how.close": "Close",
+  "draw.how.done": "Got it!",
+  "draw.how.one_ticket": "1 ticket",
+  "draw.how.n_tickets": "{n} tickets",
+  "draw.how.s1.title": "Pay a game, earn tickets",
+  "draw.how.s1.text":
+    "Every paid game gives you tickets for today's prize draw. The faster you play, the more tickets you get.",
+  "draw.how.s1.t1": "Any paid game",
+  "draw.how.s1.t2": "{s} s per card or less",
+  "draw.how.s1.t3": "{s} s per card or less",
+  "draw.how.s1.note": "Up to {max} tickets per game, and you can play as many games as you like.",
+  "draw.how.s2.title": "The free game is for the ranking",
+  "draw.how.s2.text":
+    "Your free game of the day puts you in the ranking, but it doesn't give tickets. Only paid games enter the draw.",
+  "draw.how.s2.free": "Free game",
+  "draw.how.s2.free_gets": "🏆 Ranking",
+  "draw.how.s2.paid": "Paid game · {fee} USDT",
+  "draw.how.s2.paid_gets": "🏆 Ranking + 🎟️ Prize draw",
+  "draw.how.s3.title": "One ticket takes the whole pot",
+  "draw.how.s3.text":
+    "When the round closes ({time}), one ticket is drawn at random. Its owner takes that deck's whole pot, straight to their wallet.",
+  "draw.how.s3.example":
+    "If there are {total} tickets and {mine} are yours, you have a {pct}% chance.",
+  "draw.how.s3.note": "It's public: in History you can see how every pot was drawn.",
 
   /* ---------------------------- Sorteo del pozo -------------------------- */
   // Desde DRAW_START_ROUND el pozo se sortea entre boletos de partidas pagadas
@@ -850,27 +883,27 @@ export const en = {
   "lobby.support.draw":
     "Find the matches and burn your deck. Every paid game earns 1 to {max} tickets for today's prize draw — the faster, the more.",
   "lobby.draw.soon":
-    "🎟 New from {date}, 7 p.m. (Colombia): the prize is drawn among paid games.",
-  "lobby.draw.none": "🎟 No tickets yet. A paid game gets you in the draw.",
-  "lobby.draw.total": "🎟 {total} tickets in today's draw",
-  "lobby.draw.total_mine": "🎟 {total} tickets in today's draw · {mine} yours",
+    "🎟️ New from the round of {date}: the prize is drawn among paid games.",
+  "lobby.draw.none": "🎟️ No tickets yet. A paid game gets you in the draw.",
+  "lobby.draw.total": "🎟️ {total} tickets in today's draw",
+  "lobby.draw.total_mine": "🎟️ {total} tickets in today's draw · {mine} yours",
   "cta.free.support.draw":
     "Your free game is ready. It counts for the ranking, not the prize draw.",
   "cta.paid.support.draw":
     "Entry {fee} USDT · 1 to {max} draw tickets · 80% goes to the prize.",
   "results.draw.free":
     "Free games don't enter the prize draw. Play for {fee} USDT to earn 1 to {max} tickets.",
-  "results.draw.paid": "🎟 You earned {n} tickets for today's draw!",
-  "results.draw.paid_one": "🎟 You earned 1 ticket for today's draw!",
-  "lb.pot_label.draw": "🎟 Today's prize · drawn at 7 p.m. (Colombia)",
-  "lb.draw.total": "🎟 {total} tickets in play",
+  "results.draw.paid": "🎟️ You earned {n} tickets for today's draw!",
+  "results.draw.paid_one": "🎟️ You earned 1 ticket for today's draw!",
+  "lb.pot_label.draw": "🎟️ Today's prize · drawn at {time}",
+  "lb.draw.total": "🎟️ {total} tickets in play",
   "lb.tickets_aria": "{n} tickets in today's draw",
   "lb.draw.title": "In today's draw",
   "lb.draw.rule":
     "Each paid game earns 1 ticket, +1 at {a} s per card or less, +1 more at {b} s or less (max {max} per game). Free games don't enter. One ticket wins the whole pot.",
   "lb.draw.empty": "Nobody has tickets yet. A paid game gets you in.",
   "lb.draw.chance": "{pct}% chance",
-  "hist.draw.ticket": "🎟 Ticket {n} of {total}",
+  "hist.draw.ticket": "🎟️ Ticket {n} of {total}",
   "hist.nobody_draw": "No paid games: the prize rolls over",
   "hist.draw.show": "How was it drawn?",
   "hist.draw.hide": "Hide the draw",
@@ -1426,7 +1459,7 @@ export const es: Record<MessageKey, string> = {
   /* --------------------------------- Premios ----------------------------- */
   "prizes.title": "Tus premios",
   "prizes.note":
-    "Los premios se envían automáticamente a tu wallet: los del reto diario a las 7:00 p. m. (Colombia), los de la Arena apenas termina la partida.",
+    "Los premios se envían automáticamente a tu wallet: los del reto diario al cerrar la ronda ({time}), los de la Arena apenas termina la partida.",
   "prizes.empty": "Aún no has ganado. ¡Sigue jugando para ganar el pozo!",
   "prizes.deck": "Mazo {deck}",
   "prizes.arena": "Arena",
@@ -1528,7 +1561,7 @@ export const es: Record<MessageKey, string> = {
   /* -------------------------------- Historial ---------------------------- */
   "history.title": "Historial de ganadores",
   "history.lead":
-    "Cada ronda cierra a las 7:00 p. m. (Colombia). Desde el {date}, el pozo de cada mazo se sortea entre los boletos de las partidas pagadas; antes se lo llevaba el #1.",
+    "Cada ronda cierra a las 00:00 UTC. Desde la ronda del {date}, el pozo de cada mazo se sortea entre los boletos de las partidas pagadas; antes se lo llevaba el #1.",
   "history.link.ranking": "Ver el ranking de hoy",
   "hist.error": "No pudimos cargar los ganadores.",
   "hist.empty": "Aún no hay ganadores. El primero aparecerá al cerrar una ronda.",
@@ -1638,7 +1671,7 @@ export const es: Record<MessageKey, string> = {
   "stats.how.1a": "El día de este panel es la",
   "stats.how.1strong": "ronda",
   "stats.how.1b":
-    ": de 7:00 p. m. a 7:00 p. m. hora de Colombia, igual que los premios. Los montos salen del contrato y de las rondas ya liquidadas, así que cuadran con el",
+    ": de 00:00 a 00:00 UTC, igual que los premios. Los montos salen del contrato y de las rondas ya liquidadas, así que cuadran con el",
   "stats.how.1link": "historial de ganadores",
   "stats.how.2a": "Todavía",
   "stats.how.2strong": "no",
@@ -1665,32 +1698,65 @@ export const es: Record<MessageKey, string> = {
   "form.hint.paid":
     "Ya usaste tu jugada gratis de hoy en este mazo. El 80% de tu pago va al pozo.",
   "form.hint.tail": "Cada error suma 1 segundo, ¡así que ojo avispa! 🐝",
+  /* ----------------------------- Modo navidad ---------------------------- */
+  "season.aria": "Modo navidad",
+  "season.on": "🎄 Navidad encendida",
+  "season.off": "Navidad apagada",
+  /* ------------------- ¿Cómo funciona el sorteo? (3 pasos) --------------- */
+  "draw.how.open": "¿Cómo funciona el sorteo?",
+  "draw.how.aria": "Cómo funciona el sorteo del premio",
+  "draw.how.progress": "Paso {n} de 3",
+  "draw.how.kicker": "PASO {n} DE 3",
+  "draw.how.close": "Cerrar",
+  "draw.how.done": "¡Entendido!",
+  "draw.how.one_ticket": "1 boleto",
+  "draw.how.n_tickets": "{n} boletos",
+  "draw.how.s1.title": "Paga una partida, gana boletos",
+  "draw.how.s1.text":
+    "Cada partida pagada te da boletos para el sorteo del premio de hoy. Entre más rápido juegues, más boletos.",
+  "draw.how.s1.t1": "Cualquier partida pagada",
+  "draw.how.s1.t2": "{s} s por carta o menos",
+  "draw.how.s1.t3": "{s} s por carta o menos",
+  "draw.how.s1.note": "Hasta {max} boletos por partida, y puedes jugar todas las partidas que quieras.",
+  "draw.how.s2.title": "La gratis es para el ranking",
+  "draw.how.s2.text":
+    "Tu partida gratis del día te pone en el ranking, pero no da boletos. Solo las partidas pagadas entran al sorteo.",
+  "draw.how.s2.free": "Partida gratis",
+  "draw.how.s2.free_gets": "🏆 Ranking",
+  "draw.how.s2.paid": "Partida pagada · {fee} USDT",
+  "draw.how.s2.paid_gets": "🏆 Ranking + 🎟️ Sorteo del premio",
+  "draw.how.s3.title": "Un boleto se lleva todo el pozo",
+  "draw.how.s3.text":
+    "Al cerrar la ronda ({time}) sale un boleto al azar. Su dueño se lleva el pozo completo de ese mazo, directo a su billetera.",
+  "draw.how.s3.example":
+    "Si hay {total} boletos y {mine} son tuyos, tienes {pct}% de chance.",
+  "draw.how.s3.note": "Es público: en Historial puedes ver cómo se sorteó cada pozo.",
 
   /* ---------------------------- Sorteo del pozo -------------------------- */
   "lobby.support.draw":
     "Encuentra las parejas y gasta tu mazo. Cada partida pagada te da de 1 a {max} boletos para el sorteo del premio de hoy: entre más rápido, más boletos.",
   "lobby.draw.soon":
-    "🎟 Nuevo desde el {date}, 7 p. m. (Colombia): el premio se sortea entre las partidas pagadas.",
-  "lobby.draw.none": "🎟 Aún no hay boletos. Una partida pagada te mete al sorteo.",
-  "lobby.draw.total": "🎟 {total} boletos en el sorteo de hoy",
-  "lobby.draw.total_mine": "🎟 {total} boletos en el sorteo de hoy · {mine} tuyos",
+    "🎟️ Nuevo desde la ronda del {date}: el premio se sortea entre las partidas pagadas.",
+  "lobby.draw.none": "🎟️ Aún no hay boletos. Una partida pagada te mete al sorteo.",
+  "lobby.draw.total": "🎟️ {total} boletos en el sorteo de hoy",
+  "lobby.draw.total_mine": "🎟️ {total} boletos en el sorteo de hoy · {mine} tuyos",
   "cta.free.support.draw":
     "Tu partida gratis está lista. Cuenta para el ranking, no para el sorteo del premio.",
   "cta.paid.support.draw":
     "Entrada {fee} USDT · de 1 a {max} boletos · 80% va al premio.",
   "results.draw.free":
     "Las partidas gratis no entran al sorteo del premio. Juega por {fee} USDT y gana de 1 a {max} boletos.",
-  "results.draw.paid": "🎟 ¡Ganaste {n} boletos para el sorteo de hoy!",
-  "results.draw.paid_one": "🎟 ¡Ganaste 1 boleto para el sorteo de hoy!",
-  "lb.pot_label.draw": "🎟 Premio de hoy · se sortea a las 7 p. m. (Colombia)",
-  "lb.draw.total": "🎟 {total} boletos en juego",
+  "results.draw.paid": "🎟️ ¡Ganaste {n} boletos para el sorteo de hoy!",
+  "results.draw.paid_one": "🎟️ ¡Ganaste 1 boleto para el sorteo de hoy!",
+  "lb.pot_label.draw": "🎟️ Premio de hoy · se sortea a las {time}",
+  "lb.draw.total": "🎟️ {total} boletos en juego",
   "lb.tickets_aria": "{n} boletos en el sorteo de hoy",
   "lb.draw.title": "En el sorteo de hoy",
   "lb.draw.rule":
     "Cada partida pagada da 1 boleto, +1 con {a} s por carta o menos y +1 más con {b} s o menos (máximo {max} por partida). Las gratis no entran. Un boleto se lleva todo el pozo.",
   "lb.draw.empty": "Nadie tiene boletos todavía. Una partida pagada te mete.",
   "lb.draw.chance": "{pct}% de chance",
-  "hist.draw.ticket": "🎟 Boleto {n} de {total}",
+  "hist.draw.ticket": "🎟️ Boleto {n} de {total}",
   "hist.nobody_draw": "Sin partidas pagadas: el premio se acumula",
   "hist.draw.show": "¿Cómo se sorteó?",
   "hist.draw.hide": "Ocultar el sorteo",

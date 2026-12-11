@@ -4,6 +4,7 @@ import Link from "next/link";
 import { USDT_DECIMALS } from "@/lib/contracts";
 import { useI18n } from "@/lib/i18n/client";
 import { fmtRoundDate } from "@/lib/i18n/date";
+import { useLocalCloseTime } from "@/lib/local-close";
 
 export interface Prize {
   /** De qué juego sale el premio: el pozo de un mazo o una mesa de Arena. */
@@ -37,12 +38,13 @@ function fmtUsdt(units: string): string {
  */
 export default function WonPrizes({ prizes, loading }: Props) {
   const { t, lang } = useI18n();
+  const closeTime = useLocalCloseTime(lang);
   const recent = prizes.slice(0, RECENT);
 
   return (
     <section className="profile-section prizes-card">
       <h2 className="section-title">{t("prizes.title")}</h2>
-      <p className="prizes-note">{t("prizes.note")}</p>
+      <p className="prizes-note">{t("prizes.note", { time: closeTime })}</p>
 
       {loading ? (
         <div className="prize-list" aria-hidden="true">

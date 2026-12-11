@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { DECK_OPTIONS, formatMs } from "@/lib/game";
 import { useActiveWallet } from "@/lib/wallet";
 import { useProfile } from "@/lib/profile-context";
@@ -20,6 +21,7 @@ import {
   TICKET_BONUS_MS,
 } from "@/lib/draw-rules";
 import { useI18n } from "@/lib/i18n/client";
+import { useLocalCloseTime } from "@/lib/local-close";
 import type { Lang } from "@/lib/i18n";
 
 interface Props {
@@ -29,6 +31,8 @@ interface Props {
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
+const DrawExplainer = dynamic(() => import("./DrawExplainer"), { ssr: false });
+
 /** 7000 → "7.0" (en) o "7,0" (es). */
 function fmtSeconds(ms: number, lang: Lang): string {
   const v = (ms / 1000).toFixed(1);
@@ -37,6 +41,8 @@ function fmtSeconds(ms: number, lang: Lang): string {
 
 export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
   const { t, lang } = useI18n();
+  const closeTime = useLocalCloseTime(lang);
+  const [drawHowOpen, setDrawHowOpen] = useState(false);
   const [deck, setDeck] = useState(initialDeck);
   useEffect(() => {
     setDeck(initialDeck);
@@ -101,7 +107,9 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
       {potEnabled && (
         <div className="pot-banner">
           <span className="pot-label">
-            {t(drawActive ? "lb.pot_label.draw" : "lb.pot_label")}
+            {drawActive
+              ? t("lb.pot_label.draw", { time: closeTime })
+              : t("lb.pot_label")}
           </span>
           <span className="pot-amount">{fmtUsdt(potUnits as bigint | undefined)} USDT</span>
           <span className="pot-timer">⏳ {clockCopy.primary}</span>
@@ -151,7 +159,7 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
                         className="lb-tickets"
                         aria-label={t("lb.tickets_aria", { n: ticketsOf(entry) })}
                       >
-                        🎟{ticketsOf(entry)}
+                        🎟️{ticketsOf(entry)}
                       </span>
                     )}
                   </span>
@@ -179,6 +187,14 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
       {drawActive && draw && (
         <section className="draw-holders" aria-label={t("lb.draw.title")}>
           <h3 className="lb-title">{t("lb.draw.title")}</h3>
+          <button
+            type="button"
+            className="draw-how-link"
+            data-draw-trigger
+            onClick={() => setDrawHowOpen(true)}
+          >
+            {t("draw.how.open")}
+          </button>
           <p className="draw-rule">
             {t("lb.draw.rule", {
               max: MAX_TICKETS_PER_GAME,
@@ -202,7 +218,7 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
                     )}
                   </span>
                   <span className="draw-count">
-                    🎟 {h.tickets}
+                    🎟️ {h.tickets}
                     <small>
                       {t("lb.draw.chance", {
                         pct: ((h.tickets / draw.total) * 100).toFixed(
@@ -217,6 +233,8 @@ export default function GlobalLeaderboard({ initialDeck = 10 }: Props) {
           )}
         </section>
       )}
+
+      {drawHowOpen && <DrawExplainer onClose={() => setDrawHowOpen(false)} />}
     </div>
   );
 }

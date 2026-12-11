@@ -7,6 +7,7 @@ import { useWalletAlias } from "@/lib/wallet-alias";
 import { validateAlias, ALIAS_MAX } from "@/lib/alias";
 import { aliasErrorText } from "@/lib/alias-errors";
 import { useT } from "@/lib/i18n/client";
+import BeeLogo from "../BeeLogo";
 
 /**
  * Encabezado del perfil: avatar (avispa), "TU PERFIL", alias y editar alias.
@@ -74,8 +75,7 @@ export default function ProfileHeader() {
 
   return (
     <header className="profile-header">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-avispate.webp" alt="" className="profile-avatar" />
+      <BeeLogo className="profile-avatar" />
       <p className="profile-eyebrow">{t("profile.eyebrow")}</p>
 
       {!editing ? (

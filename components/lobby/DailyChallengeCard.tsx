@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   fmtUsdt,
   myTickets,
@@ -14,7 +15,6 @@ import { useIsMiniPay } from "@/lib/minipay";
 import { useProfile } from "@/lib/profile-context";
 import { useActiveWallet } from "@/lib/wallet";
 import { DRAW_START_ROUND, isDrawRound, MAX_TICKETS_PER_GAME } from "@/lib/draw-rules";
-import { previousRoundId } from "@/lib/round-time";
 import { fmtRoundDate } from "@/lib/i18n/date";
 import { FEE_AMOUNT } from "@/lib/contracts";
 import type { PlayStage } from "@/lib/pay";
@@ -24,6 +24,10 @@ import { shortAddress } from "@/lib/wallet";
 import type { PayBlock } from "../GameShell";
 import PlayButton from "../PlayButton";
 import DeckSelector from "./DeckSelector";
+import { shouldAutoOpenDrawExplainer } from "@/lib/draw-explainer";
+
+// Se pide solo al abrirse: casi nadie la mira dos veces.
+const DrawExplainer = dynamic(() => import("../DrawExplainer"), { ssr: false });
 
 /** Deeplink oficial de MiniPay para recargar USDT sin salir de la app. */
 const MINIPAY_ADD_CASH = "https://link.minipay.xyz/add_cash?tokens=USDT";
@@ -106,15 +110,34 @@ export default function DailyChallengeCard({
   const { address } = useActiveWallet();
   const drawActive = clock.roundId ? isDrawRound(clock.roundId) : false;
   const { data: draw, status: drawStatus } = useLiveDraw(deckSize);
+  const [drawHowOpen, setDrawHowOpen] = useState(false);
+
+  // Quien ya jugaba antes del sorteo la ve una vez, sola. Se decide con lo
+  // que había en el teléfono AL ENTRAR: si el tutorial de un jugador nuevo se
+  // cierra mientras tanto, no se le abre otra ventana encima.
+  const autoOpen = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (autoOpen.current === null) autoOpen.current = shouldAutoOpenDrawExplainer();
+  }, []);
+  useEffect(() => {
+    if (drawActive && autoOpen.current) {
+      autoOpen.current = false;
+      setDrawHowOpen(true);
+    }
+  }, [drawActive]);
 
   /**
    * La línea de boletos bajo el premio. Antes del primer sorteo anuncia el
-   * cambio (con la fecha en que abre esa ronda, hora de Colombia); después
+   * cambio (con el id de esa ronda, igual que el historial); después
    * dice cuántos boletos hay en juego y cuántos son tuyos.
    */
-  const ticketsLine = !drawActive
+  // Sin ronda todavía (el reloj carga) no se sabe qué regla rige: línea vacía,
+  // no el anuncio del cambio, que ya puede haber pasado.
+  const ticketsLine = !clock.roundId
+    ? " "
+    : !drawActive
     ? t("lobby.draw.soon", {
-        date: fmtRoundDate(previousRoundId(DRAW_START_ROUND), lang),
+        date: fmtRoundDate(DRAW_START_ROUND, lang),
       })
     : drawStatus !== "success" || !draw
       ? " "
@@ -206,6 +229,16 @@ export default function DailyChallengeCard({
               )}
               {/* Siempre una línea (aunque cargue) para que el bloque no salte. */}
               <span className="lobby-prize-tickets">{ticketsLine}</span>
+              {drawActive && (
+                <button
+                  type="button"
+                  className="lobby-prize-how"
+                  data-draw-trigger
+                  onClick={() => setDrawHowOpen(true)}
+                >
+                  {t("draw.how.open")}
+                </button>
+              )}
             </>
           ) : (
             <span className="lobby-prize-label">
@@ -333,6 +366,8 @@ export default function DailyChallengeCard({
       </div>
 
       <aside className="lobby-side">{children}</aside>
+
+      {drawHowOpen && <DrawExplainer onClose={() => setDrawHowOpen(false)} />}
     </section>
   );
 }

@@ -13,10 +13,9 @@ import {
   MAX_TICKETS_PER_GAME,
   TICKET_BONUS_MS,
 } from "@/lib/draw-rules";
-import { previousRoundId } from "@/lib/round-time";
 
-export const LAST_UPDATED_ES = "Última actualización: 9 de diciembre de 2026";
-export const LAST_UPDATED_EN = "Last updated: 9 December 2026";
+export const LAST_UPDATED_ES = "Última actualización: 10 de diciembre de 2026";
+export const LAST_UPDATED_EN = "Last updated: 10 December 2026";
 
 /*
  * La regla del sorteo se lee de `lib/draw-rules.ts`, no se copia a mano: si la
@@ -26,8 +25,8 @@ const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio
   "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
-/** La ronda de inicio ABRE el día anterior a su id, a las 7:00 p. m. (Colombia). */
-const [DRAW_Y, DRAW_M, DRAW_D] = previousRoundId(DRAW_START_ROUND).split("-").map(Number);
+/** La ronda de inicio abre a las 00:00 UTC del día de su id. */
+const [DRAW_Y, DRAW_M, DRAW_D] = DRAW_START_ROUND.split("-").map(Number);
 const DRAW_DATE_ES = `${DRAW_D} de ${MONTHS_ES[DRAW_M - 1]} de ${DRAW_Y}`;
 const DRAW_DATE_EN = `${DRAW_D} ${MONTHS_EN[DRAW_M - 1]} ${DRAW_Y}`;
 const SEC_A_ES = (TICKET_BONUS_MS[0] / 1000).toFixed(1).replace(".", ",");
@@ -138,8 +137,8 @@ export function TermsEs() {
       <section className="profile-section legal-section">
         <h2 className="section-title">5. Premios del reto diario</h2>
         <p>
-          La ronda cierra a las 00:00 UTC (7:00 p. m. de Colombia). Desde la
-          ronda que abre el {DRAW_DATE_ES} a las 7:00 p. m. (Colombia), el pozo
+          La ronda cierra a las 00:00 UTC. Desde la ronda que abre el{" "}
+          {DRAW_DATE_ES} a las 00:00 UTC, el pozo
           completo de cada mazo se sortea entre boletos:
         </p>
         <ul className="legal-list">
@@ -386,8 +385,8 @@ export function TermsEn() {
       <section className="profile-section legal-section">
         <h2 className="section-title">5. Daily challenge prizes</h2>
         <p>
-          The round closes at 00:00 UTC (7:00 p.m. Colombia). Starting with the
-          round that opens on {DRAW_DATE_EN} at 7:00 p.m. (Colombia), each
+          The round closes at 00:00 UTC. Starting with the round that opens on{" "}
+          {DRAW_DATE_EN} at 00:00 UTC, each
           deck&apos;s entire pot is drawn among tickets:
         </p>
         <ul className="legal-list">

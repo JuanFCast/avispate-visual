@@ -64,6 +64,7 @@ import ProfileBottomNav from "./profile/ProfileBottomNav";
 import CardView from "./CardView";
 import GameHUD from "./GameHUD";
 import ResultsPanel from "./ResultsPanel";
+import BeeLogo from "./BeeLogo";
 
 /**
  * Los dos únicos puntos de la portada que arrastran RainbowKit, cargados bajo
@@ -1044,8 +1045,7 @@ export default function GameShell() {
               inferior, no aquí. */}
           <span className="topbar-side" aria-hidden="true" />
           <h1 className="title">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-avispate.webp" alt="" className="brand-icon" />
+            <BeeLogo className="brand-icon" />
             Avíspate
           </h1>
           <button
@@ -1063,8 +1063,7 @@ export default function GameShell() {
           marca. Sin "Cargando…", sin acceso y sin lobby intermedio. */}
       {phase === "setup" && !howTo.resolved && (
         <div className="lobby-boot" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-avispate.webp" alt="" className="lobby-boot-logo" />
+          <BeeLogo className="lobby-boot-logo" />
         </div>
       )}
 

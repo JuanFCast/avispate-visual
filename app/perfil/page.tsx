@@ -16,6 +16,8 @@ import WalletCard from "@/components/profile/WalletCard";
 import WalletTokens from "@/components/profile/WalletTokens";
 import ProfileBottomNav from "@/components/profile/ProfileBottomNav";
 import LanguageToggle from "@/components/profile/LanguageToggle";
+import SeasonToggle from "@/components/profile/SeasonToggle";
+import BeeLogo from "@/components/BeeLogo";
 import { useT } from "@/lib/i18n/client";
 
 interface Stats {
@@ -112,8 +114,7 @@ export default function PerfilPage() {
     return (
       <main className="app-shell profile-page page-stack page-profile">
         <div className="profile-guard">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-avispate.webp" alt="" className="profile-avatar" />
+          <BeeLogo className="profile-avatar" />
           <h1 className="profile-alias-big">{t("profile.title")}</h1>
           <p className="empty-note">{t("profile.guard.text")}</p>
           <Link href="/" className="btn-primary">
@@ -190,6 +191,7 @@ export default function PerfilPage() {
           {t("profile.link.support")}
         </a>
         <LanguageToggle />
+        <SeasonToggle />
         {/*
           Dentro de MiniPay no hay "cambiar de cuenta": la wallet la pone la
           propia app y no se puede desconectar desde aquí, así que ofrecer

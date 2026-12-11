@@ -3,6 +3,8 @@ import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/lib/privy-provider";
 import { getServerLang, getServerT } from "@/lib/i18n/server";
+import { SEASON_INIT_SCRIPT } from "@/lib/season";
+import Snow from "@/components/Snow";
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -43,8 +45,15 @@ export default async function RootLayout({
   const lang = await getServerLang();
 
   return (
-    <html lang={lang} className={`${fredoka.variable} ${nunito.variable}`}>
+    <html
+      lang={lang}
+      className={`${fredoka.variable} ${nunito.variable}`}
+      // `data-season` lo pone el script de abajo antes de hidratar.
+      suppressHydrationWarning
+    >
       <head>
+        {/* Modo navidad (lib/season.ts): decidido antes de pintar, sin destello. */}
+        <script dangerouslySetInnerHTML={{ __html: SEASON_INIT_SCRIPT }} />
         {/*
           Resolver DNS y TLS en paralelo con el HTML, para que la descarga no
           pague después el saludo. La regla es la que importa: SOLO orígenes que
@@ -72,6 +81,7 @@ export default async function RootLayout({
         <link rel="dns-prefetch" href="https://celo.drpc.org" />
       </head>
       <body>
+        <Snow />
         <Providers lang={lang}>{children}</Providers>
       </body>
     </html>
