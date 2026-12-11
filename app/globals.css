@@ -6758,7 +6758,97 @@ html[data-season="navidad"] img.bee-logo {
   content: url("/logo-avispate-navidad.webp");
 }
 
-/* Nieve: detrás del contenido, sobre el fondo de la página. */
+/* --- Luces navideñas colgadas del borde de arriba del premio ---------------
+   Lobby y ranking. Un cable con bombillos de colores (luces.svg) y debajo un
+   resplandor que alterna entre dos parejas de bombillos, como unas luces de
+   verdad. Todo va en el relleno de arriba, que crece para ellas: no tapan el
+   monto ni el contador. */
+html[data-season="navidad"] .lobby-prize,
+html[data-season="navidad"] .pot-banner {
+  position: relative;
+  padding-top: 32px;
+}
+
+html[data-season="navidad"] .lobby-prize::before,
+html[data-season="navidad"] .pot-banner::before,
+html[data-season="navidad"] .lobby-prize::after,
+html[data-season="navidad"] .pot-banner::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 14px;
+  right: 14px;
+  height: 32px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 96px 32px;
+  background-position: center top;
+}
+
+/* Resplandor: detrás del contenido. */
+html[data-season="navidad"] .lobby-prize::before,
+html[data-season="navidad"] .pot-banner::before {
+  background-image: url("/navidad/luces-brillo-a.svg");
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+}
+
+/* Cable y bombillos: encima, pero solo en la franja de arriba. */
+html[data-season="navidad"] .lobby-prize::after,
+html[data-season="navidad"] .pot-banner::after {
+  background-image: url("/navidad/luces.svg");
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    background-image: url("/navidad/luces-brillo-a.svg");
+  }
+  50% {
+    background-image: url("/navidad/luces-brillo-b.svg");
+  }
+}
+
+/* --- Acebo en la esquina de las tarjetas ---------------------------------- */
+html[data-season="navidad"] .lobby-card,
+html[data-season="navidad"] .arena-card,
+html[data-season="navidad"] .panel {
+  position: relative;
+}
+
+html[data-season="navidad"] .lobby-card::after,
+html[data-season="navidad"] .arena-card::after,
+html[data-season="navidad"] .panel::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  right: 18px;
+  width: 58px;
+  height: 40px;
+  z-index: 3;
+  pointer-events: none;
+  background: url("/navidad/acebo.svg") no-repeat center / contain;
+  transform: rotate(8deg);
+}
+
+/* Y una ramita en el borde de cada carta del juego, fuera del círculo de los
+   símbolos: decora sin tapar nada que haya que encontrar. */
+html[data-season="navidad"] .card-circle::after {
+  content: "";
+  position: absolute;
+  top: -6%;
+  left: 4%;
+  width: 24%;
+  aspect-ratio: 64 / 44;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/navidad/acebo.svg") no-repeat center / contain;
+  transform: rotate(-32deg);
+}
+
+/* --- Nieve ------------------------------------------------------------------
+   Delante del contenido para que se note, pero sin tocar nada: no recibe
+   toques, va por debajo de la barra de abajo y de las ventanas, y se esconde
+   en las partidas. Copos redondos y algunos ❄. */
 .snow {
   display: none;
 }
@@ -6767,22 +6857,46 @@ html[data-season="navidad"] .snow {
   display: block;
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 30;
   overflow: hidden;
   pointer-events: none;
 }
 
 .flake {
   position: absolute;
-  top: -16px;
+  top: -24px;
   width: var(--s);
   height: var(--s);
   border-radius: 50%;
-  /* El fondo es crema: un copo blanco puro no se vería. */
-  background: radial-gradient(circle, #fff 35%, #a9dbe6 100%);
-  box-shadow: 0 0 0 1px rgba(0, 150, 170, 0.18);
+  background: #fff;
+  /* El fondo es crema y las tarjetas blancas: el borde azulado lo hace visible
+     sobre los dos. */
+  box-shadow:
+    0 0 0 1px rgba(0, 140, 160, 0.35),
+    0 0 6px rgba(0, 140, 160, 0.3);
   animation: snow-fall var(--dur) linear var(--delay) infinite;
   will-change: transform;
+}
+
+.flake.glyph {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: calc(var(--s) * 2.4);
+  line-height: 1;
+  color: #7cc9db;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 5px rgba(0, 140, 160, 0.35);
+  animation-name: snow-fall-spin;
+}
+
+/* El ❄ va por CSS y no como texto: así no aparece en el texto de la página ni
+   en lo que lee un buscador. U+FE0E: que tome el color y no salga de emoji. */
+.flake.glyph::before {
+  content: "\2744\FE0E";
 }
 
 @keyframes snow-fall {
@@ -6794,7 +6908,16 @@ html[data-season="navidad"] .snow {
   }
 }
 
-/* Mientras se juega, nada se mueve detrás de las cartas. */
+@keyframes snow-fall-spin {
+  from {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(300deg);
+  }
+}
+
+/* Mientras se juega, nada se mueve delante ni detrás de las cartas. */
 html[data-season="navidad"] body:has(.shell.playing, .match-table) .snow {
   display: none;
 }
@@ -6802,6 +6925,15 @@ html[data-season="navidad"] body:has(.shell.playing, .match-table) .snow {
 @media (prefers-reduced-motion: reduce) {
   html[data-season="navidad"] .snow {
     display: none;
+  }
+
+  /* Luces quietas: las dos parejas encendidas a la vez. */
+  html[data-season="navidad"] .lobby-prize::before,
+  html[data-season="navidad"] .pot-banner::before {
+    animation: none;
+    background-image:
+      url("/navidad/luces-brillo-a.svg"),
+      url("/navidad/luces-brillo-b.svg");
   }
 }
 

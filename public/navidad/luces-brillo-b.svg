@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32"><defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><g filter="url(#b)"><circle cx="36" cy="18.8" r="8" fill="#2fbf71" opacity=".7"/><circle cx="84" cy="18.8" r="8" fill="#4dabf7" opacity=".7"/></g></svg>

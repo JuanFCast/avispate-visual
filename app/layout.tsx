@@ -5,6 +5,7 @@ import { Providers } from "@/lib/privy-provider";
 import { getServerLang, getServerT } from "@/lib/i18n/server";
 import { SEASON_INIT_SCRIPT } from "@/lib/season";
 import Snow from "@/components/Snow";
+import SeasonSync from "@/components/SeasonSync";
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -82,6 +83,7 @@ export default async function RootLayout({
       </head>
       <body>
         <Snow />
+        <SeasonSync />
         <Providers lang={lang}>{children}</Providers>
       </body>
     </html>
