@@ -22,6 +22,7 @@ import {
   RECEIPT_TIMEOUT_MS,
 } from "./celo-tx";
 import { probeTxPresence } from "./tx-probe";
+import { ATTRIBUTION } from "./attribution";
 import type { TxPresence } from "./tx-presence";
 import { isMiniPay } from "./minipay";
 import { confirmBeforeSigning, type PayDecision } from "./pay-guard";
@@ -324,6 +325,7 @@ export function usePayToPlay() {
             args: [pot, approveUnitsFor(FEE_AMOUNT)],
             chainId: celo.id,
             ...feeCurrency,
+            ...ATTRIBUTION,
           });
           await publicClient.waitForTransactionReceipt({ hash: approveHash });
           // Falta la firma de la jugada: vuelve a tocarle al jugador.
@@ -343,6 +345,7 @@ export function usePayToPlay() {
         args: [deck],
         chainId: celo.id,
         ...feeCurrency,
+        ...ATTRIBUTION,
       });
       /**
        * Con el hash en la mano, la wallet YA transmitió la transacción: el

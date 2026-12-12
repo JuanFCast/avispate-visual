@@ -14,6 +14,7 @@ import { ERC20_ABI } from "@/lib/contracts";
 import { GAS_MARGIN_USDT } from "@/lib/pay";
 import { resolveFeeCurrency, walletSupportsFeeCurrency } from "@/lib/celo-tx";
 import { isMiniPay } from "@/lib/minipay";
+import { ATTRIBUTION } from "@/lib/attribution";
 import { formatBalance, type TokenInfo } from "@/lib/tokens";
 import { useI18n } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
@@ -171,6 +172,7 @@ export default function SendModal({
         args: [to as `0x${string}`, value],
         chainId: celo.id,
         ...feeCurrency,
+        ...ATTRIBUTION,
       });
       await publicClient.waitForTransactionReceipt({ hash });
       setTxHash(hash);

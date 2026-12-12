@@ -12,6 +12,7 @@ import {
 import { ensureAllowance, submitJoin } from "./arena-pay-sequence";
 import { InsufficientFundsError, missingFundsFor } from "./pay";
 import { classifyTxError } from "./tx-errors";
+import { ATTRIBUTION } from "./attribution";
 import { isMiniPay } from "./minipay";
 import { decidePlayStart, confirmBeforeSigning } from "./pay-guard";
 import { probeWallet } from "./wallet-access";
@@ -382,6 +383,7 @@ export function useArenaJoin(): ArenaJoinApi {
               args: [ARENA_ESCROW_ADDRESS, approveUnitsFor(entryUnits)],
               chainId: celo.id,
               ...fee,
+              ...ATTRIBUTION,
             }),
           waitApproveReceipt: async (hash) => {
             await publicClient.waitForTransactionReceipt({
@@ -421,6 +423,7 @@ export function useArenaJoin(): ArenaJoinApi {
               args: [tableId, entryUnits, maxPlayers, seat.commitment],
               chainId: celo.id,
               ...fee,
+              ...ATTRIBUTION,
             }),
           waitJoinReceipt: async (hash) => {
             await publicClient.waitForTransactionReceipt({

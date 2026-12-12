@@ -22,6 +22,7 @@
     "wagmi": "2.19.5"
   },
   "devDependencies": {
+    "@celo/attribution-tags": "0.7.0",
     "@types/node": "22.20.0",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
