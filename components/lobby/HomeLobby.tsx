@@ -124,18 +124,35 @@ export default function HomeLobby({
         ? "cta.paid.support.draw"
         : decision.support;
 
+  /**
+   * La boleta pinta distinto las dos salidas que juegan: la pagada lleva el
+   * precio en su ficha y debajo la escala de boletos; la gratis, una nota
+   * corta. Se reconoce por la CLAVE que eligió `decideLobbyCta`, así esta
+   * capa no repite ninguna regla de la decisión.
+   */
+  const kind: CtaState["kind"] =
+    decision.label === "cta.paid.label"
+      ? "paid"
+      : decision.label === "cta.free.label"
+        ? "free"
+        : "other";
+
   const baseCta: CtaState = {
     support: t(supportKey, { fee, max: MAX_TICKETS_PER_GAME }),
-    label: t(decision.label, { fee }),
+    label: kind === "paid" ? t("cta.play") : t(decision.label, { fee }),
+    price: kind === "paid" ? `${fee} USDT` : null,
+    kind,
     disabled: decision.disabled,
     action: decision.action,
   };
 
   // Con la jugada en curso, el mensaje de apoyo explica qué se está firmando:
   // el jugador tiene el lobby delante y la wallet pidiéndole confirmación.
+  // `kind: "other"` hace que la boleta enseñe esa frase y no la escala.
   const cta: CtaState = payStage
     ? {
         ...baseCta,
+        kind: "other",
         support: freeByDeck[deckSize]
           ? t("cta.paying.free")
           : t("cta.paying.paid", { fee }),

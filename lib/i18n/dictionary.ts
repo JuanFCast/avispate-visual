@@ -108,14 +108,10 @@ export const en = {
     "One moment — we're checking your account before charging anything. Try again in a second.",
   "pay.block.needs_name":
     "Pick a name for this wallet before you play, so your score can be saved. Nothing was charged.",
-  "pay.block.name_taken":
-    "That name is already linked to another wallet ({address}). If it's yours, connect it; otherwise pick a different name. Nothing was charged.",
   "pay.block.name_taken_unknown":
     "That name is already linked to another wallet. If it's yours, connect it; otherwise pick a different name. Nothing was charged.",
   "pay.block.resume":
     "Your game is already paid for — we just couldn't register it. Do not pay again: finish registering it.",
-  "pay.block.payer_mismatch":
-    "The payment came from {address}, not from the wallet we had. Connect that one to finish. You have not been charged twice.",
   // Las dos de abajo son las mismas sin dirección, para MiniPay: allí está
   // prohibido mostrarla, ni recortada.
   "pay.block.wrong_wallet_plain":
@@ -177,11 +173,7 @@ export const en = {
 
   /* --------------------------------- Lobby ------------------------------- */
   "lobby.aria": "Daily challenge",
-  "lobby.tag": "PLAY SOLO",
   "lobby.title": "Daily challenge",
-  "lobby.support":
-    "Find the matches and burn your deck. The fastest average time per card wins today's prize.",
-  "lobby.prize.label": "Today's prize",
   "lobby.prize.preparing": "Prize on the way",
   "lobby.addcash": "Top up USDT",
   "lobby.addfunds": "Add funds",
@@ -527,18 +519,10 @@ export const en = {
   "alias.error.save_failed_short": "We couldn't save it.",
 
   /* ------------------------------- Resultados ---------------------------- */
-  "results.record": "🔥 New personal best, {name}!",
   "results.total_time": "Total time",
-  "results.avg_card": "Avg. per card",
-  "results.cards": "Cards",
   "results.errors": "Misses",
-  "results.accuracy": "Accuracy",
-  "results.best_avg": "Best avg.",
   // El precio va en el botón: la partida gratis se gasta al jugarla y la
   // revancha se cobra, así que hay que decirlo ANTES de que firme.
-  "results.play_again_free": "Play again for free",
-  "results.play_again_paid": "Play again for {fee} USDT",
-  "results.back": "Back to menu",
 
   /* ------------------------------ Cómo se juega -------------------------- */
   "howto.aria": "How to play",
@@ -881,21 +865,10 @@ export const en = {
   /* ---------------------------- Sorteo del pozo -------------------------- */
   // Desde DRAW_START_ROUND el pozo se sortea entre boletos de partidas pagadas
   // (lib/draw-rules.ts). La gratis cuenta para el ranking, no para el pozo.
-  "lobby.support.draw":
-    "Find the matches and burn your deck. Every paid game earns 1 to {max} tickets for today's prize draw — the faster, the more.",
-  "lobby.draw.soon":
-    "🎟️ New from the round of {date}: the prize is drawn among paid games.",
-  "lobby.draw.none": "🎟️ No tickets yet. A paid game gets you in the draw.",
-  "lobby.draw.total": "🎟️ {total} tickets in today's draw",
-  "lobby.draw.total_mine": "🎟️ {total} tickets in today's draw · {mine} yours",
   "cta.free.support.draw":
     "Your free game is ready. It counts for the ranking, not the prize draw.",
   "cta.paid.support.draw":
     "Entry {fee} USDT · 1 to {max} draw tickets · 80% goes to the prize.",
-  "results.draw.free":
-    "Free games don't enter the prize draw. Play for {fee} USDT to earn 1 to {max} tickets.",
-  "results.draw.paid": "🎟️ You earned {n} tickets for today's draw!",
-  "results.draw.paid_one": "🎟️ You earned 1 ticket for today's draw!",
   "lb.pot_label.draw": "🎟️ Today's prize · drawn at {time}",
   "lb.draw.total": "🎟️ {total} tickets in play",
   "lb.tickets_aria": "{n} tickets in today's draw",
@@ -921,6 +894,41 @@ export const en = {
   "hist.draw.winning_value": "ticket {n} of {total}",
   "hist.draw.range_one": "ticket {from}",
   "hist.draw.range": "tickets {from}–{to}",
+  /* ------------------- La boleta: inicio y resultado ------------------- */
+  // Diseño "B · Panal" (2026-12-19). components/lobby/PrizeTicket.tsx y
+  // compañía; la misma boleta en el inicio y en el resultado.
+  "daily.sub": "Find the matching symbol and empty your deck.",
+  "ticket.aria": "Today's prize for the {deck}-card deck",
+  "ticket.label": "Today's prize, {deck}-card deck",
+  "ticket.clock.caption": "until it closes",
+  "ticket.tickets.caption": "tickets in play",
+  "ticket.tickets.caption_mine": "in play, {mine} yours",
+  "ticket.ladder.aria":
+    "Each paid game earns 1 ticket, 2 at {a} s per card or less and {max} at {b} s or less.",
+  "ticket.ladder.paid": "paid",
+  "ticket.ladder.a": "≤ {a} s per card",
+  "ticket.ladder.b": "≤ {b} s",
+  "ticket.free_note": "Free games count for the ranking, not the draw.",
+  "cta.play": "Play",
+  "deck.option": "{n} cards, {price}",
+  "result.title": "Deck cleared!",
+  "result.title.record": "New personal best!",
+  "result.per_card": "per card",
+  "result.medal.aria": "{avg} per card",
+  "result.best": "Your best",
+  "result.earn.free": "If you'd paid, your {avg} per card would earn {n} tickets.",
+  "result.earn.free_one": "If you'd paid, your {avg} per card would earn 1 ticket.",
+  "result.earn.paid": "You earned {n} tickets!",
+  "result.earn.paid_one": "You earned 1 ticket!",
+  "result.earn.next": "At {s} s per card or less you get {n}.",
+  "result.again": "Play again",
+  "result.again_free": "Play again free",
+  "result.pot_share": "80% of every entry goes to the prize.",
+  "result.links.aria": "More options",
+  "result.change_deck": "Change deck",
+  "result.ranking": "See ranking",
+  "pay.block.account_changed_plain":
+    "Your wallet switched to a different account. We'll check your name again before charging anything. Nothing was charged.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1005,14 +1013,10 @@ export const es: Record<MessageKey, string> = {
     "Un momento — estamos comprobando tu cuenta antes de cobrar nada. Vuelve a intentarlo en un segundo.",
   "pay.block.needs_name":
     "Elige un nombre para esta billetera antes de jugar, para que tu puntaje se pueda guardar. No te hemos cobrado nada.",
-  "pay.block.name_taken":
-    "Ese nombre ya está vinculado a otra billetera ({address}). Si es tuya, conéctala; si no, elige otro nombre. No te hemos cobrado nada.",
   "pay.block.name_taken_unknown":
     "Ese nombre ya está vinculado a otra billetera. Si es tuya, conéctala; si no, elige otro nombre. No te hemos cobrado nada.",
   "pay.block.resume":
     "Tu jugada ya está pagada, solo faltó registrarla. No vuelvas a pagar: termina de registrarla.",
-  "pay.block.payer_mismatch":
-    "El pago salió de {address}, no de la billetera que teníamos. Conéctala para terminar. No se te ha cobrado dos veces.",
   "pay.block.wrong_wallet_plain":
     "Esta cuenta está ligada a otra billetera, no a la que tienes abierta aquí. Usa la billetera de tu cuenta para jugar — es la que cobra tus premios. No te hemos cobrado nada.",
   "pay.block.payer_mismatch_plain":
@@ -1070,11 +1074,7 @@ export const es: Record<MessageKey, string> = {
 
   /* --------------------------------- Lobby ------------------------------- */
   "lobby.aria": "Reto diario",
-  "lobby.tag": "JUEGA SOLO",
   "lobby.title": "Reto diario",
-  "lobby.support":
-    "Encuentra las parejas y gasta tu mazo. El menor tiempo promedio por carta gana el premio de hoy.",
-  "lobby.prize.label": "Premio de hoy",
   "lobby.prize.preparing": "Premio en preparación",
   "lobby.addcash": "Recargar USDT",
   "lobby.addfunds": "Agregar dinero",
@@ -1390,16 +1390,8 @@ export const es: Record<MessageKey, string> = {
   "alias.error.save_failed_short": "No se pudo guardar.",
 
   /* ------------------------------- Resultados ---------------------------- */
-  "results.record": "🔥 ¡Nuevo récord personal, {name}!",
   "results.total_time": "Tiempo total",
-  "results.avg_card": "Prom. por carta",
-  "results.cards": "Cartas",
   "results.errors": "Errores",
-  "results.accuracy": "Precisión",
-  "results.best_avg": "Mejor prom.",
-  "results.play_again_free": "Jugar otra vez gratis",
-  "results.play_again_paid": "Jugar otra vez por {fee} USDT",
-  "results.back": "Volver al menú",
 
   /* ------------------------------ Cómo se juega -------------------------- */
   "howto.aria": "Cómo se juega",
@@ -1735,21 +1727,10 @@ export const es: Record<MessageKey, string> = {
   "draw.how.s3.note": "Es público: en Historial puedes ver cómo se sorteó cada pozo.",
 
   /* ---------------------------- Sorteo del pozo -------------------------- */
-  "lobby.support.draw":
-    "Encuentra las parejas y gasta tu mazo. Cada partida pagada te da de 1 a {max} boletos para el sorteo del premio de hoy: entre más rápido, más boletos.",
-  "lobby.draw.soon":
-    "🎟️ Nuevo desde la ronda del {date}: el premio se sortea entre las partidas pagadas.",
-  "lobby.draw.none": "🎟️ Aún no hay boletos. Una partida pagada te mete al sorteo.",
-  "lobby.draw.total": "🎟️ {total} boletos en el sorteo de hoy",
-  "lobby.draw.total_mine": "🎟️ {total} boletos en el sorteo de hoy · {mine} tuyos",
   "cta.free.support.draw":
     "Tu partida gratis está lista. Cuenta para el ranking, no para el sorteo del premio.",
   "cta.paid.support.draw":
     "Entrada {fee} USDT · de 1 a {max} boletos · 80% va al premio.",
-  "results.draw.free":
-    "Las partidas gratis no entran al sorteo del premio. Juega por {fee} USDT y gana de 1 a {max} boletos.",
-  "results.draw.paid": "🎟️ ¡Ganaste {n} boletos para el sorteo de hoy!",
-  "results.draw.paid_one": "🎟️ ¡Ganaste 1 boleto para el sorteo de hoy!",
   "lb.pot_label.draw": "🎟️ Premio de hoy · se sortea a las {time}",
   "lb.draw.total": "🎟️ {total} boletos en juego",
   "lb.tickets_aria": "{n} boletos en el sorteo de hoy",
@@ -1775,4 +1756,37 @@ export const es: Record<MessageKey, string> = {
   "hist.draw.winning_value": "boleto {n} de {total}",
   "hist.draw.range_one": "boleto {from}",
   "hist.draw.range": "boletos {from}–{to}",
+  /* ------------------- La boleta: inicio y resultado ------------------- */
+  "daily.sub": "Encuentra el símbolo igual y vacía tu mazo.",
+  "ticket.aria": "Premio de hoy del mazo de {deck}",
+  "ticket.label": "Premio de hoy, mazo de {deck}",
+  "ticket.clock.caption": "para el cierre",
+  "ticket.tickets.caption": "boletos en juego",
+  "ticket.tickets.caption_mine": "en juego, {mine} tuyos",
+  "ticket.ladder.aria":
+    "Cada partida pagada da 1 boleto, 2 con {a} s por carta o menos y {max} con {b} s o menos.",
+  "ticket.ladder.paid": "pagada",
+  "ticket.ladder.a": "≤ {a} s por carta",
+  "ticket.ladder.b": "≤ {b} s",
+  "ticket.free_note": "La gratis cuenta para el ranking, no para el sorteo.",
+  "cta.play": "Jugar",
+  "deck.option": "{n} cartas, {price}",
+  "result.title": "¡Mazo vaciado!",
+  "result.title.record": "¡Nuevo récord!",
+  "result.per_card": "por carta",
+  "result.medal.aria": "{avg} por carta",
+  "result.best": "Tu récord",
+  "result.earn.free": "Pagando, tus {avg} por carta te darían {n} boletos.",
+  "result.earn.free_one": "Pagando, tus {avg} por carta te darían 1 boleto.",
+  "result.earn.paid": "¡Ganaste {n} boletos!",
+  "result.earn.paid_one": "¡Ganaste 1 boleto!",
+  "result.earn.next": "Con {s} s por carta o menos ganas {n}.",
+  "result.again": "Jugar otra",
+  "result.again_free": "Jugar otra gratis",
+  "result.pot_share": "El 80 % de cada entrada va al premio.",
+  "result.links.aria": "Más opciones",
+  "result.change_deck": "Cambiar de mazo",
+  "result.ranking": "Ver ranking",
+  "pay.block.account_changed_plain":
+    "Tu billetera cambió a otra cuenta. Vamos a revisar tu nombre otra vez antes de cobrar nada. No te hemos cobrado nada.",
 };

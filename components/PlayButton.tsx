@@ -6,6 +6,11 @@ import { useT } from "@/lib/i18n/client";
 interface Props {
   /** Texto en reposo; mientras se procesa manda el paso. */
   label: string;
+  /**
+   * Precio de la jugada ("0.10 USDT"), en su propia ficha junto al texto. Sin
+   * él la jugada es gratis o el botón no juega (acceso, reintento…).
+   */
+  price?: string | null;
   /** Paso del flujo de jugada, o `null` si no hay nada en curso. */
   stage: PlayStage | null;
   disabled?: boolean;
@@ -20,6 +25,7 @@ interface Props {
  */
 export default function PlayButton({
   label,
+  price,
   stage,
   disabled,
   className,
@@ -38,6 +44,14 @@ export default function PlayButton({
     >
       {busy && <span className="btn-spinner" aria-hidden="true" />}
       {busy ? t(PLAY_STAGE_KEY[stage]) : label}
+      {/* El separador solo existe para el lector de pantalla: sin él lee
+          "Jugar0.10 USDT", porque la ficha va pegada al texto. */}
+      {!busy && price && (
+        <>
+          <span className="sr-only">, </span>
+          <span className="price-chip">{price}</span>
+        </>
+      )}
     </button>
   );
 }

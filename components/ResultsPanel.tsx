@@ -1,12 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { formatMs, type GameResult } from "@/lib/game";
 import type { PlayStage } from "@/lib/pay";
+import type { MessageKey } from "@/lib/i18n";
 import { FEE_AMOUNT } from "@/lib/contracts";
 import { fmtUsdt, useRoundClock } from "@/lib/round";
-import { isDrawRound, ticketsForAverage, MAX_TICKETS_PER_GAME } from "@/lib/draw-rules";
-import { useT } from "@/lib/i18n/client";
+import {
+  isDrawRound,
+  ticketsForAverage,
+  MAX_TICKETS_PER_GAME,
+  TICKET_BONUS_MS,
+} from "@/lib/draw-rules";
+import { useI18n } from "@/lib/i18n/client";
 import PlayButton from "./PlayButton";
+import PrizeTicket from "./lobby/PrizeTicket";
+import PayErrorLine from "./lobby/PayErrorLine";
+import TicketIcon from "./lobby/TicketIcon";
+import { fmtSeconds } from "./lobby/TicketLadder";
 
 interface Props {
   result: GameResult;
@@ -14,6 +25,8 @@ interface Props {
   isNewRecord: boolean;
   /** Revancha en curso: los resultados siguen a la vista. */
   payStage: PlayStage | null;
+  /** Error de la revancha: se pinta en la boleta, pegado al botón. */
+  payError: MessageKey | null;
   /** A la revancha de este mazo le queda la jugada gratis del día. */
   nextFree: boolean;
   /**
@@ -25,97 +38,144 @@ interface Props {
   onChangePlayer: () => void;
 }
 
+/**
+ * Pantalla de resultado, diseño "B · Panal" (2026-12-19).
+ *
+ * Arriba el logro, corto: el promedio por carta en una celda de miel y al lado
+ * tiempo total, errores y récord. Debajo la MISMA boleta del inicio
+ * (`PrizeTicket`) con el pozo y los boletos en juego, y en su talón lo que
+ * hizo —o habría hecho— esta partida por el sorteo y "Jugar otra": mismo mazo,
+ * mismo botón y mismo cobro que el inicio (`onPlayAgain` → `handleStart`).
+ *
+ * Por qué así: con TypeRush, que mandaba de vuelta al inicio y no hablaba del
+ * premio, solo el 7,7 % pagaba tras la gratis; Avíspate estaba en 8,1 % (11–18
+ * dic). nerdos.fun, con la revancha de un toque y el premio a la vista, 57 %.
+ *
+ * Debe caber en 360×640 con cabecera y barra: "Jugar otra" por encima de la
+ * barra. Los dos enlaces de abajo pueden quedar bajo ella (se llega con scroll).
+ */
 export default function ResultsPanel({
   result,
   bestAverageMs,
   isNewRecord,
   payStage,
+  payError,
   nextFree,
   wasFree,
   onPlayAgain,
   onChangePlayer,
 }: Props) {
-  const t = useT();
+  const { t, lang } = useI18n();
   const clock = useRoundClock(result.cards);
   const drawActive = clock.roundId ? isDrawRound(clock.roundId) : false;
+  const fee = fmtUsdt(FEE_AMOUNT);
 
   /**
-   * Qué hizo esta partida por el sorteo. Mismo cálculo que el servidor
-   * (`ticketsForAverage`); el promedio que cuenta es el que recalcula el
-   * servidor, que coincide con este salvo redondeos en el borde de un umbral.
+   * Boletos de esta partida: los que ganó (pagada) o los que habría ganado
+   * pagando (gratis). Mismo cálculo que el servidor (`ticketsForAverage`); el
+   * promedio que cuenta es el que recalcula el servidor, que coincide con este
+   * salvo redondeos en el borde de un umbral. Sin saber si fue gratis, nada.
    */
-  const drawNote =
-    !drawActive || wasFree === null
-      ? null
-      : wasFree
-        ? t("results.draw.free", {
-            fee: fmtUsdt(FEE_AMOUNT),
-            max: MAX_TICKETS_PER_GAME,
-          })
-        : t(
-            ticketsForAverage(result.averageMs) === 1
-              ? "results.draw.paid_one"
-              : "results.draw.paid",
-            { n: ticketsForAverage(result.averageMs) }
-          );
+  const showTickets = drawActive && wasFree !== null;
+  const n = ticketsForAverage(result.averageMs);
+  const avg = formatMs(result.averageMs);
+  // El siguiente umbral que no alcanzó, para decir cuánto le falta al 3.
+  const nextLimit = TICKET_BONUS_MS[n - 1];
+
+  let earnText = "";
+  if (showTickets) {
+    if (wasFree) {
+      earnText = t(n === 1 ? "result.earn.free_one" : "result.earn.free", {
+        avg,
+        n,
+      });
+    } else {
+      earnText = t(n === 1 ? "result.earn.paid_one" : "result.earn.paid", { n });
+      if (n < MAX_TICKETS_PER_GAME && nextLimit !== undefined) {
+        earnText += ` ${t("result.earn.next", {
+          s: fmtSeconds(nextLimit, lang),
+          n: n + 1,
+        })}`;
+      }
+    }
+  }
 
   return (
-    <div className="panel">
-      {isNewRecord && (
-        <p className="rank-note">
-          {t("results.record", { name: result.playerName })}
-        </p>
-      )}
-
-      <div className="stats-grid">
-        <div className="stat highlight">
-          <span className="stat-label">{t("results.total_time")}</span>
-          <span className="stat-value">{formatMs(result.totalMs)}</span>
+    <div className="result">
+      <div className="result-head">
+        <div className="result-medal" aria-label={t("result.medal.aria", { avg })}>
+          <div className="result-medal-cell">
+            <b>{avg}</b>
+            <span>{t("result.per_card")}</span>
+          </div>
         </div>
-        <div className="stat highlight">
-          <span className="stat-label">{t("results.avg_card")}</span>
-          <span className="stat-value">{formatMs(result.averageMs)}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">{t("results.cards")}</span>
-          <span className="stat-value">{result.cards}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">{t("results.errors")}</span>
-          <span className="stat-value">{result.errors}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">{t("results.accuracy")}</span>
-          <span className="stat-value">{result.accuracy}%</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">{t("results.best_avg")}</span>
-          <span className="stat-value">{formatMs(bestAverageMs)}</span>
+        <div className="result-facts">
+          <h2 className="result-title">
+            {t(isNewRecord ? "result.title.record" : "result.title")}
+          </h2>
+          <dl>
+            <div>
+              <dt>{t("results.total_time")}</dt>
+              <dd>{formatMs(result.totalMs)}</dd>
+            </div>
+            <div>
+              <dt>{t("results.errors")}</dt>
+              <dd>{result.errors}</dd>
+            </div>
+            <div>
+              <dt>{t("result.best")}</dt>
+              <dd>{formatMs(bestAverageMs)}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
-      {drawNote && <p className="rank-note results-draw">{drawNote}</p>}
+      <PrizeTicket deck={result.cards} compact>
+        {showTickets && (
+          <>
+            <div className="ticket-cells" aria-hidden="true">
+              {Array.from({ length: MAX_TICKETS_PER_GAME }, (_, i) => (
+                <span
+                  key={i}
+                  className={`ticket-cell${i < n ? " is-on" : ""}`}
+                  style={{ animationDelay: `${0.25 + i * 0.18}s` }}
+                >
+                  <TicketIcon ghost={i >= n} />
+                </span>
+              ))}
+            </div>
+            <p className="ticket-earn">{earnText}</p>
+          </>
+        )}
 
-      {/* El precio va EN el botón. La partida gratis del día se gasta al
-          jugarla, así que la revancha casi siempre se cobra — y enterarse
-          después de firmar no es enterarse. */}
-      <PlayButton
-        label={
-          nextFree
-            ? t("results.play_again_free")
-            : t("results.play_again_paid", { fee: fmtUsdt(FEE_AMOUNT) })
-        }
-        stage={payStage}
-        onClick={onPlayAgain}
-      />
-      <button
-        type="button"
-        className="btn-secondary"
-        disabled={payStage !== null}
-        onClick={onChangePlayer}
-      >
-        {t("results.back")}
-      </button>
+        {/* El precio va EN el botón. La partida gratis del día se gasta al
+            jugarla, así que la revancha casi siempre se cobra — y enterarse
+            después de firmar no es enterarse. */}
+        <PlayButton
+          className="ticket-cta"
+          label={nextFree ? t("result.again_free") : t("result.again")}
+          price={nextFree ? null : `${fee} USDT`}
+          stage={payStage}
+          onClick={onPlayAgain}
+        />
+
+        {payError && <PayErrorLine error={payError} />}
+
+        {!nextFree && (
+          <p className="ticket-foot-note">{t("result.pot_share")}</p>
+        )}
+      </PrizeTicket>
+
+      <nav className="result-links" aria-label={t("result.links.aria")}>
+        <button
+          type="button"
+          disabled={payStage !== null}
+          onClick={onChangePlayer}
+        >
+          {t("result.change_deck")}
+        </button>
+        <Link href="/ranking">{t("result.ranking")}</Link>
+      </nav>
     </div>
   );
 }

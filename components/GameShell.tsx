@@ -22,12 +22,10 @@ import {
   type PlayStage,
 } from "@/lib/pay";
 import {
-  fmtUsdt,
   refreshLeaderboard,
   refreshLiveDraw,
   useFreePlays,
 } from "@/lib/round";
-import { FEE_AMOUNT } from "@/lib/contracts";
 import { BLOCKING_LIMITS, type SendOutcome } from "@/lib/submit";
 import {
   BLOCKING_DELAYS,
@@ -1185,16 +1183,12 @@ export default function GameShell() {
             bestAverageMs={bestAverageMs}
             isNewRecord={isNewRecord}
             payStage={payStage}
+            payError={payError}
             nextFree={entitlementReady && freeByDeck[deckSize]}
             wasFree={wasFreeRef.current}
             onPlayAgain={() => handleStart(deckSize)}
             onChangePlayer={() => setPhase("setup")}
           />
-          {payError && (
-            <p className="alias-error">
-              {t(payError, { fee: fmtUsdt(FEE_AMOUNT) })}
-            </p>
-          )}
           <ProfileBottomNav active="inicio" />
         </>
       )}

@@ -2987,110 +2987,6 @@ body {
   gap: 16px;
 }
 
-/* Una sola tarjeta autosuficiente: reto, premio, mazo, entrada, CTA y top 3. */
-.lobby-card {
-  background: var(--white);
-  border: 2px solid var(--gray-soft);
-  border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(13, 13, 15, 0.07);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.lobby-action {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.lobby-tag {
-  align-self: flex-start;
-  font-family: var(--font-title);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #0b6d77; /* cyan oscurecido: contraste AA sobre el fondo suave */
-  border: 2px solid var(--cyan);
-  background: var(--cyan-soft);
-  padding: 3px 12px;
-  border-radius: 999px;
-}
-
-.lobby-title {
-  font-family: var(--font-title);
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.lobby-support {
-  font-weight: 600;
-  opacity: 0.75;
-  line-height: 1.45;
-}
-
-/* Premio + cierre. min-height reserva el alto mientras llega el monto; cubre
-   las tres líneas (rótulo, monto y contador). */
-.lobby-prize {
-  min-height: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  background: linear-gradient(135deg, var(--cyan), #0f9fb2);
-  color: var(--white);
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  padding: 12px 16px;
-  box-shadow: 0 4px 0 rgba(13, 13, 15, 0.18);
-  text-align: center;
-}
-
-.lobby-prize-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.lobby-prize-amount {
-  font-family: var(--font-title);
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-/* Cifras de ancho fijo: si no, el contador tiembla en cada segundo. */
-.lobby-prize-close {
-  font-size: 0.9rem;
-  font-weight: 700;
-  opacity: 0.95;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Estado de entrada: gratis, pagada o comprobando. Altura reservada. */
-.lobby-entry {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-weight: 700;
-  font-size: 0.92rem;
-  background: var(--yellow-soft);
-  border: 2px solid var(--yellow-deep);
-  border-radius: 14px;
-  padding: 8px 12px;
-}
-
-.lobby-cta {
-  width: 100%;
-}
-
 .lobby-howto {
   align-self: center;
   min-height: 44px;
@@ -3103,11 +2999,6 @@ body {
   font-size: 0.95rem;
   color: #0b6d77;
   text-decoration: underline;
-}
-
-.lobby-side {
-  display: flex;
-  flex-direction: column;
 }
 
 /* --- Top 3 del día --- */
@@ -3366,7 +3257,6 @@ body {
 }
 
 /* Foco visible por teclado en las acciones del lobby y la navegación. */
-.lobby-cta:focus-visible,
 .lobby-howto:focus-visible,
 .lobby-ranking-link:focus-visible,
 .lobby-modal-close:focus-visible,
@@ -3380,9 +3270,9 @@ body {
 /* --- Arena multijugador (tarjeta del inicio y pantalla /arena) --- */
 
 /*
- * Misma caja que .lobby-card, la referencia de la app: blanco, borde suave,
- * radio 24 y la misma sombra. Es la hermana del reto diario, no otra cosa.
- * No reutiliza la clase porque en escritorio .lobby-card se abre en columnas.
+ * La caja de referencia de la app: blanco, borde suave, radio 24 y la misma
+ * sombra. Era la del reto diario hasta que este pasó a ser la boleta oscura
+ * (2026-12-19); la Arena se queda con ella.
  */
 .arena-card {
   background: var(--white);
@@ -5292,10 +5182,6 @@ body {
 
 /* Tablet vertical: una columna más aireada; crecen filas, no el logo. */
 @media (min-width: 600px) {
-  .lobby-card {
-    padding: 26px;
-  }
-
   .lobby-modal-backdrop {
     align-items: center;
   }
@@ -5303,25 +5189,6 @@ body {
 
 /* Escritorio: la misma tarjeta se abre en dos columnas (acción | top 3). */
 @media (min-width: 860px) {
-  .lobby-card {
-    flex-direction: row;
-    align-items: stretch;
-    gap: 26px;
-    padding: 28px;
-  }
-
-  .lobby-action {
-    flex: 1.1;
-    min-width: 0;
-  }
-
-  .lobby-side {
-    flex: 0.9;
-    min-width: 0;
-    border-left: 2px solid var(--gray-soft);
-    padding-left: 26px;
-  }
-
   .arena-card {
     padding: 28px;
   }
@@ -5340,40 +5207,12 @@ body {
     align-items: stretch;
     gap: 20px;
   }
-
-  .lobby-card {
-    flex-direction: column;
-  }
-
-  .lobby-side {
-    border-left: none;
-    padding-left: 0;
-    border-top: 2px solid var(--gray-soft);
-    padding-top: 18px;
-  }
 }
 
 /* Horizontal con poca altura: menos aire, texto nunca por debajo de 14 px. */
 @media (max-height: 600px) and (orientation: landscape) {
   .lobby-wrap {
     margin-top: 6px;
-  }
-
-  .lobby-card {
-    padding: 16px;
-    gap: 12px;
-  }
-
-  .lobby-action {
-    gap: 8px;
-  }
-
-  .lobby-prize {
-    min-height: 66px;
-  }
-
-  .lobby-title {
-    font-size: 1.3rem;
   }
 }
 
@@ -5382,13 +5221,6 @@ body {
   .lobby-modal {
     animation: howto-fade 0.12s ease-out;
   }
-}
-
-/* Deeplink de recarga dentro del error de saldo (solo MiniPay). */
-.lobby-addcash {
-  color: #0b6d77;
-  font-weight: 800;
-  text-decoration: underline;
 }
 
 /* --- Cobro parado: explicación + las salidas, pegadas al botón de jugar ---
@@ -5457,7 +5289,6 @@ body {
 
 /* ---------- Contador de ronda (servidor) ---------- */
 
-.lobby-prize-retry,
 .pot-retry {
   font-family: inherit;
   font-size: 0.74rem;
@@ -5471,7 +5302,6 @@ body {
   cursor: pointer;
 }
 
-.lobby-prize-retry:active,
 .pot-retry:active {
   transform: translateY(1px);
 }
@@ -5660,7 +5490,6 @@ body {
 
 .hist-tx:focus-visible,
 .hist-more:focus-visible,
-.lobby-prize-retry:focus-visible,
 .pot-retry:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
@@ -5707,7 +5536,7 @@ body {
     font-size: 1rem;
   }
 
-  /* Mismo relleno y radio que .lobby-card, la referencia de la app. */
+  /* Mismo relleno y radio que .arena-card, la caja de referencia de la app. */
   .profile-section,
   .hist-item,
   .token-card,
@@ -6387,16 +6216,6 @@ body {
 
 /* ============================ Sorteo del pozo ============================ */
 
-/* Línea de boletos dentro del premio del lobby. Siempre presente (aunque sea
-   un espacio) para que el bloque no cambie de alto al llegar los datos. */
-.lobby-prize-tickets {
-  min-height: 1.2em;
-  font-size: 0.78rem;
-  font-weight: 700;
-  opacity: 0.95;
-  line-height: 1.3;
-}
-
 .pot-tickets {
   font-size: 0.8rem;
   font-weight: 700;
@@ -6414,17 +6233,6 @@ body {
   padding: 0 6px;
   border-radius: 999px;
   vertical-align: middle;
-}
-
-.results-draw {
-  font-family: var(--font-body);
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--yellow-faint);
-  border: 2px solid var(--yellow-line);
-  border-radius: 14px;
-  padding: 8px 12px;
 }
 
 .draw-holders {
@@ -6582,22 +6390,6 @@ body {
 
 /* ===================== ¿Cómo funciona el sorteo? ===================== */
 
-/* Enlace dentro del recuadro del premio del lobby (fondo cian). */
-.lobby-prize-how {
-  margin-top: 2px;
-  min-height: 32px;
-  padding: 2px 10px;
-  background: none;
-  border: none;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: var(--white);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
 .draw-how-link {
   align-self: center;
   min-height: 36px;
@@ -6613,7 +6405,6 @@ body {
   cursor: pointer;
 }
 
-.lobby-prize-how:focus-visible,
 .draw-how-link:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
@@ -6763,15 +6554,12 @@ html[data-season="navidad"] img.bee-logo {
    resplandor que alterna entre dos parejas de bombillos, como unas luces de
    verdad. Todo va en el relleno de arriba, que crece para ellas: no tapan el
    monto ni el contador. */
-html[data-season="navidad"] .lobby-prize,
 html[data-season="navidad"] .pot-banner {
   position: relative;
   padding-top: 32px;
 }
 
-html[data-season="navidad"] .lobby-prize::before,
 html[data-season="navidad"] .pot-banner::before,
-html[data-season="navidad"] .lobby-prize::after,
 html[data-season="navidad"] .pot-banner::after {
   content: "";
   position: absolute;
@@ -6786,14 +6574,12 @@ html[data-season="navidad"] .pot-banner::after {
 }
 
 /* Resplandor: detrás del contenido. */
-html[data-season="navidad"] .lobby-prize::before,
 html[data-season="navidad"] .pot-banner::before {
   background-image: url("/navidad/luces-brillo-a.svg");
   animation: xmas-twinkle 1.6s ease-in-out infinite;
 }
 
 /* Cable y bombillos: encima, pero solo en la franja de arriba. */
-html[data-season="navidad"] .lobby-prize::after,
 html[data-season="navidad"] .pot-banner::after {
   background-image: url("/navidad/luces.svg");
 }
@@ -6809,13 +6595,11 @@ html[data-season="navidad"] .pot-banner::after {
 }
 
 /* --- Acebo en la esquina de las tarjetas ---------------------------------- */
-html[data-season="navidad"] .lobby-card,
 html[data-season="navidad"] .arena-card,
 html[data-season="navidad"] .panel {
   position: relative;
 }
 
-html[data-season="navidad"] .lobby-card::after,
 html[data-season="navidad"] .arena-card::after,
 html[data-season="navidad"] .panel::after {
   content: "";
@@ -6928,7 +6712,6 @@ html[data-season="navidad"] body:has(.shell.playing, .match-table) .snow {
   }
 
   /* Luces quietas: las dos parejas encendidas a la vez. */
-  html[data-season="navidad"] .lobby-prize::before,
   html[data-season="navidad"] .pot-banner::before {
     animation: none;
     background-image:
@@ -6939,6 +6722,694 @@ html[data-season="navidad"] body:has(.shell.playing, .match-table) .snow {
 
 .season-toggle {
   margin: 2px 0;
+}
+
+/* ============== La boleta del premio: diseño "B · Panal" ============== */
+/*
+ * components/lobby/PrizeTicket.tsx y lo que va en su talón (DeckSelector,
+ * TicketLadder, PayErrorLine), usado por DailyChallengeCard (inicio) y por
+ * ResultsPanel (resultado). Elegido por Juan el 2026-12-19 entre tres
+ * maquetas (docs/maquetas-2026-12-19/, fuera de git).
+ *
+ * Boleta de tinta con textura de panal; el pozo en una celda de miel; una
+ * perforación de agujeritos hexagonales con muescas a los lados; el talón
+ * con el mazo en celdas y el botón amarillo.
+ *
+ * REGLA DE ALTO: en 360×640 con cabecera y barra de abajo, el botón de jugar
+ * tiene que verse sin scroll (barra en y = 570). Medido el 2026-12-19:
+ * inicio ~500 px, resultado ~515 px. Si algo crece encima del botón, medir.
+ */
+
+.lobby-wrap .daily {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.daily-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Título centrado con el "?" del tutorial pegado a su derecha, y debajo la
+   frase a todo el ancho: así cabe en una línea en 360 px. */
+.daily-intro {
+  text-align: center;
+}
+
+.daily-title-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily-title {
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.daily-sub {
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #5d636a; /* 6:1 sobre el fondo crema */
+}
+
+/* 32 px a la vista; el ::before lleva la zona de toque a 48 px. */
+.help-btn {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+.help-btn::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.help-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* --- La boleta --- */
+
+.prize-ticket {
+  /* Tintas sobre la boleta: todas con contraste AA sobre --ink. */
+  --t-ink: #f4f1ea;
+  --t-ink-2: #c9c3b6; /* 11:1 */
+  --t-cell: #34312b;
+  --t-cell-ink: #b9b2a4; /* 5:1 sobre --t-cell */
+  position: relative;
+  width: 100%;
+  color: var(--t-ink);
+  background-color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08zM14 32.33l14 8.08v16.17M0 40.41l14-8.08' fill='none' stroke='%23ffffff' stroke-opacity='0.05' stroke-width='1.2'/%3E%3C/svg%3E");
+  border-radius: 26px;
+  box-shadow: 0 8px 0 rgba(13, 13, 15, 0.14);
+}
+
+.pt-top {
+  padding: 14px 14px 8px;
+  text-align: center;
+}
+
+.pt-label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--t-ink-2);
+}
+
+/* Reloj | celda de miel | boletos. */
+.pt-trio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pt-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pt-num {
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--t-ink);
+  /* Cifras de ancho fijo: si no, el contador tiembla en cada segundo. */
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-caption {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--t-ink-2);
+}
+
+.pt-clock {
+  width: 18px;
+  height: 18px;
+  color: var(--t-ink-2);
+}
+
+.pt-ticket-icon {
+  width: 26px;
+  height: 18px;
+  color: var(--cyan);
+}
+
+.pt-retry {
+  min-height: 32px;
+  padding: 2px 12px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--t-ink);
+  background: transparent;
+  border: 2px solid var(--cyan);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* La celda de miel: el hexágono va recortado con clip-path y la sombra dura
+   (la "cera") la pone el padre, porque un recorte se come su propia sombra. */
+.pt-hex-wrap {
+  filter: drop-shadow(0 5px 0 var(--yellow-press));
+}
+
+.pt-hex {
+  width: 138px;
+  height: 122px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--yellow);
+  color: var(--ink);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.pt-pot {
+  font-family: var(--font-title);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-unit {
+  margin-top: 2px;
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pt-preparing {
+  padding: 0 20px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pt-how {
+  margin-top: 6px;
+  min-height: 32px;
+  padding: 2px 10px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #7fe9f2; /* cian claro: 12:1 sobre la boleta */
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Perforación: agujeritos de panal en el centro y una muesca a cada lado
+   del color del fondo, como una boleta que se puede arrancar. */
+.pt-perf {
+  position: relative;
+  height: 24px;
+  padding: 0 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M2 0h4l2 4-2 4H2L0 4z' fill='%23fffdf6' fill-opacity='0.85'/%3E%3C/svg%3E")
+    repeat-x center / 16px 8px;
+  background-clip: content-box;
+}
+
+.pt-perf::before,
+.pt-perf::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.pt-perf::before {
+  left: -12px;
+}
+
+.pt-perf::after {
+  right: -12px;
+}
+
+.pt-stub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 16px 16px;
+  text-align: center;
+}
+
+/* --- Mazos en celdas --- */
+
+.hex-decks {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.hex-deck {
+  min-width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--t-ink-2);
+  cursor: pointer;
+}
+
+.hex-deck-cell {
+  width: 58px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  background: var(--t-cell);
+  color: var(--t-ink);
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 600;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  transition: transform 0.1s ease;
+}
+
+.hex-deck-price {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.hex-deck.is-selected {
+  color: var(--yellow);
+}
+
+.hex-deck.is-selected .hex-deck-cell {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.hex-deck:active .hex-deck-cell {
+  transform: scale(0.94);
+}
+
+.hex-deck:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.hex-deck:focus-visible,
+.pt-how:focus-visible,
+.pt-retry:focus-visible,
+.help-btn:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* --- El botón de jugar sobre la boleta --- */
+
+.prize-ticket .ticket-cta {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-color: var(--yellow);
+  font-size: 1.3rem;
+  box-shadow: 0 6px 0 var(--yellow-press);
+}
+
+.prize-ticket .ticket-cta:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--yellow-press);
+}
+
+/* El paso más largo ("Confirma en tu wallet…") no debe romper el botón. */
+.prize-ticket .ticket-cta[aria-busy="true"] {
+  font-size: 1.05rem;
+}
+
+/* Apagado sobre fondo oscuro: sin amarillo ni relieve, pero legible. */
+.prize-ticket .ticket-cta:disabled {
+  background: var(--t-cell);
+  border-color: var(--t-cell);
+  color: var(--t-cell-ink);
+  box-shadow: none;
+}
+
+.prize-ticket .ticket-cta:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Solo para lectores de pantalla. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* El precio en su ficha: se lee como "cuesta esto", no como parte del verbo. */
+.price-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Una línea bajo el botón, con alto reservado para que no salte. */
+.ticket-foot {
+  min-height: 18px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--t-ink-2);
+}
+
+.ticket-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.74rem;
+}
+
+.ticket-ladder span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ticket-ladder em {
+  width: 20px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--cyan);
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 600;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.ticket-ladder-icon {
+  width: 18px;
+  height: 13px;
+  color: var(--cyan);
+}
+
+.prize-ticket .ticket-error {
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffa3b0; /* el rojo de error leído sobre tinta (8:1) */
+}
+
+.ticket-addcash {
+  color: var(--yellow);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.prize-ticket .lobby-block {
+  margin-top: 0;
+}
+
+/* --- Resultado --- */
+
+.result {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+/* Medalla: celda clara con contorno de tinta. El contorno son sombras del
+   padre porque el hexágono recortado no admite borde. */
+.result-medal {
+  filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink))
+    drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink))
+    drop-shadow(0 4px 0 var(--ink));
+}
+
+.result-medal-cell {
+  width: 118px;
+  height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--yellow-soft);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.result-medal-cell b {
+  font-family: var(--font-title);
+  font-size: 2.05rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.result-medal-cell span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #5d636a;
+}
+
+.result-title {
+  margin-bottom: 4px;
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.result-facts dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0 3px;
+  border-bottom: 2px dotted #eadfbf;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #5d636a;
+}
+
+.result-facts dd {
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prize-ticket.is-compact .pt-top {
+  padding: 10px 14px 4px;
+}
+
+.prize-ticket.is-compact .pt-hex {
+  width: 112px;
+  height: 98px;
+}
+
+.prize-ticket.is-compact .pt-pot {
+  font-size: 2.25rem;
+}
+
+/* Los boletos de la partida: caen uno a uno en sus celdas. Es la única
+   animación de la pantalla y responde a lo que acaba de pasar. */
+.ticket-cells {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ticket-cell {
+  width: 40px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  background: var(--t-cell);
+  color: var(--t-cell-ink);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.ticket-cell svg {
+  width: 20px;
+  height: 14px;
+}
+
+.ticket-cell.is-on {
+  background: var(--yellow);
+  color: var(--ink);
+  animation: ticket-cell-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ticket-cell-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.5);
+  }
+}
+
+.ticket-earn {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--t-ink);
+}
+
+.ticket-foot-note {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--t-ink-2);
+}
+
+.result-links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.result-links button,
+.result-links a {
+  min-height: 44px;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--cyan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.result-links button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.result-links button:focus-visible,
+.result-links a:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-cell.is-on {
+    animation: none;
+  }
+
+  .hex-deck-cell {
+    transition: none;
+  }
+}
+
+/* Tablet: la boleta no se estira de lado a lado; se queda centrada. */
+@media (min-width: 600px) {
+  .daily-main {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+}
+
+/* Escritorio: boleta | top 3, como antes la tarjeta en dos columnas. */
+@media (min-width: 860px) {
+  .lobby-wrap .daily {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .daily-main {
+    flex: 1.1;
+    margin: 0;
+  }
+
+  .daily-side {
+    flex: 0.9;
+    min-width: 0;
+  }
+}
+
+/* Escritorio ancho: el reto comparte fila con la Arena; vuelve a una columna. */
+@media (min-width: 1024px) {
+  .lobby-wrap .daily {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .daily-main {
+    max-width: none;
+  }
 }
 
 /* ===================== Entrada "¡Felices fiestas!" ===================== */
