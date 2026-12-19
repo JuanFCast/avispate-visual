@@ -173,7 +173,6 @@ export const en = {
 
   /* --------------------------------- Lobby ------------------------------- */
   "lobby.aria": "Daily challenge",
-  "lobby.title": "Daily challenge",
   "lobby.prize.preparing": "Prize on the way",
   "lobby.addcash": "Top up USDT",
   "lobby.addfunds": "Add funds",
@@ -897,7 +896,11 @@ export const en = {
   /* ------------------- La boleta: inicio y resultado ------------------- */
   // Diseño "B · Panal" (2026-12-19). components/lobby/PrizeTicket.tsx y
   // compañía; la misma boleta en el inicio y en el resultado.
-  "daily.sub": "Find the matching symbol and empty your deck.",
+  "modes.aria": "Game modes",
+  "modes.daily": "Daily challenge",
+  "modes.daily.sub": "Everyone vs. the clock",
+  "modes.arena": "Arena",
+  "modes.arena.sub": "Live, against others",
   "ticket.aria": "Today's prize for the {deck}-card deck",
   "ticket.label": "Today's prize, {deck}-card deck",
   "ticket.clock.caption": "until it closes",
@@ -1074,7 +1077,6 @@ export const es: Record<MessageKey, string> = {
 
   /* --------------------------------- Lobby ------------------------------- */
   "lobby.aria": "Reto diario",
-  "lobby.title": "Reto diario",
   "lobby.prize.preparing": "Premio en preparación",
   "lobby.addcash": "Recargar USDT",
   "lobby.addfunds": "Agregar dinero",
@@ -1757,7 +1759,11 @@ export const es: Record<MessageKey, string> = {
   "hist.draw.range_one": "boleto {from}",
   "hist.draw.range": "boletos {from}–{to}",
   /* ------------------- La boleta: inicio y resultado ------------------- */
-  "daily.sub": "Encuentra el símbolo igual y vacía tu mazo.",
+  "modes.aria": "Modos de juego",
+  "modes.daily": "Reto diario",
+  "modes.daily.sub": "Todos contra el reloj",
+  "modes.arena": "Arena",
+  "modes.arena.sub": "En vivo, contra otros",
   "ticket.aria": "Premio de hoy del mazo de {deck}",
   "ticket.label": "Premio de hoy, mazo de {deck}",
   "ticket.clock.caption": "para el cierre",

@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 import type { PayBlock } from "../GameShell";
 import PlayButton from "../PlayButton";
+import ModeSwitch from "../ModeSwitch";
 import DeckSelector from "./DeckSelector";
 import PrizeTicket from "./PrizeTicket";
 import PayErrorLine from "./PayErrorLine";
@@ -67,9 +68,10 @@ interface Props {
 }
 
 /**
- * "Reto diario": dos líneas de presentación con el "?" del tutorial y, debajo,
- * la boleta del premio (`PrizeTicket`) con el talón de jugar — mazo, botón y
- * lo que da la partida. En >=860 px el top 3 se pone al lado.
+ * "Reto diario": arriba el selector de modos (Reto diario | Arena) con el "?"
+ * del tutorial y, debajo, la boleta del premio (`PrizeTicket`) con el talón de
+ * jugar — mazo, botón y lo que da la partida. En >=860 px el top 3 se pone al
+ * lado.
  *
  * Diseño "B · Panal" (2026-12-19). La regla que lo manda: en 360×640, con la
  * cabecera y la barra de abajo puestas, el botón de jugar se ve sin hacer
@@ -149,21 +151,19 @@ export default function DailyChallengeCard({
   return (
     <section className="daily" aria-label={t("lobby.aria")}>
       <div className="daily-main">
-        <div className="daily-intro">
-          <div className="daily-title-row">
-            <h2 className="daily-title">{t("lobby.title")}</h2>
-            <button
-              type="button"
-              className="help-btn"
-              data-howto-trigger
-              aria-label={t("lobby.howto")}
-              onClick={onShowHowTo}
-            >
-              ?
-            </button>
-          </div>
-          <p className="daily-sub">{t("daily.sub")}</p>
-        </div>
+        {/* Los dos modos arriba, siempre a la vista: la Arena se perdía
+            debajo del ranking. El "?" del tutorial va a su lado. */}
+        <ModeSwitch active="daily">
+          <button
+            type="button"
+            className="help-btn"
+            data-howto-trigger
+            aria-label={t("lobby.howto")}
+            onClick={onShowHowTo}
+          >
+            ?
+          </button>
+        </ModeSwitch>
 
         <PrizeTicket deck={deckSize} onShowHow={() => setDrawHowOpen(true)}>
           <DeckSelector

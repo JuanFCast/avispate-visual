@@ -20,8 +20,27 @@ export const SEASON_KEY = "avispate:navidad"; // "on" | "off" | ausente = por fe
 export const SEASON_EVENT = "avispate-season";
 /** sessionStorage: la entrada "¡Felices fiestas!" ya se vio en esta sesión. */
 export const SPLASH_KEY = "avispate:splash-fiestas";
-/** Lo que dura la entrada (components/SplashFiestas.tsx), con su salida. */
-export const SPLASH_MS = 2800;
+/**
+ * Lo que dura la entrada (components/SplashFiestas.tsx) desde que ARRANCA
+ * (`data-splash="run"`), con sus 300 ms de salida.
+ */
+export const SPLASH_MS = 2500;
+/** Nunca antes de este tiempo tras el evento `load`. */
+export const SPLASH_START_AFTER_LOAD_MS = 250;
+/**
+ * Y nunca antes de este tiempo desde que se abrió la app (`performance.now()`
+ * cuenta desde el inicio de la navegación).
+ *
+ * MEDIDO cuadro a cuadro en una grabación del iPhone de Juan dentro de MiniPay
+ * (2026-12-19, 59,4 fps): la pantalla de carga de MiniPay empieza a irse a los
+ * 1,92 s de abrir y ya no está a los 2,14 s. La intro anterior arrancaba al
+ * pintar (~0,5 s): corría entera escondida y Juan solo veía el último segundo,
+ * con la abeja ya aterrizada. TypeRush midió ~1,7 s en su caso; aquí se deja
+ * margen sobre los 2,14 s porque el gorro empieza a caer 0,1 s después.
+ */
+export const SPLASH_START_MIN_MS = 2200;
+/** Tope: si `load` no llega (algún recurso colgado), arranca igual a los 7 s. */
+export const SPLASH_START_CAP_MS = 7000;
 
 /** Del 1-dic al 10-ene, ambos incluidos (getMonth: 11 = diciembre). */
 export function inChristmasWindow(d: Date = new Date()): boolean {
@@ -30,14 +49,20 @@ export function inChristmasWindow(d: Date = new Date()): boolean {
 
 /**
  * La misma regla que `isChristmas()`, en una línea para el `<head>`. Si cambias
- * una, cambia la otra.
+ * una, cambia la otra (`scripts/verify-season.ts` las compara).
  *
- * Además enciende la entrada "¡Felices fiestas!" (`data-splash`) UNA vez por
- * sesión. Se apaga sola a los SPLASH_MS (contados desde el primer cuadro con
- * la página ya armada, no desde que corre el script: en un celular lento la
- * animación empieza tarde y no debe cortarse) o al primer toque; en los dos casos
- * pasa primero por `data-splash="out"` (300 ms de salida en los que la capa
- * sigue tapando), para que ese toque no caiga en un botón de la app.
+ * Además enciende la entrada "¡Felices fiestas!" UNA vez por sesión, en tres
+ * tiempos (receta de TypeRush, que ya pasó por el iPhone de Juan):
+ *   · `data-splash="1"`: se ve QUIETA — el fondo y el icono de la pantalla de
+ *     carga de MiniPay, en el mismo sitio y tamaño. El gorro y el saludo,
+ *     ocultos y SIN animación: nada se pausa y se reanuda, porque al reanudar
+ *     Safari de iPhone a veces se salta el movimiento.
+ *   · `data-splash="run"`: cuando se cumplen LAS DOS: la página terminó de
+ *     cargar (+SPLASH_START_AFTER_LOAD_MS) y pasaron SPLASH_START_MIN_MS desde
+ *     que se abrió la app. Tope de SPLASH_START_CAP_MS por si `load` no llega.
+ *   · `data-splash="out"`: a los SPLASH_MS de arrancar, o al primer toque; 300
+ *     ms en los que la capa sigue tapando, para que ese toque no caiga en un
+ *     botón de la app.
  */
 export const SEASON_INIT_SCRIPT =
   `try{var r=document.documentElement,q=new URLSearchParams(location.search).get('navidad');` +
@@ -47,9 +72,11 @@ export const SEASON_INIT_SCRIPT =
   `w=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=10);` +
   `if(p==='on'||(p!=='off'&&w)){r.dataset.season='navidad';` +
   `if(!sessionStorage.getItem('${SPLASH_KEY}')){sessionStorage.setItem('${SPLASH_KEY}','1');r.dataset.splash='1';` +
-  `var e=function(){if(r.dataset.splash==='1'){r.dataset.splash='out';setTimeout(function(){delete r.dataset.splash},300)}};` +
-  `var s=function(){requestAnimationFrame(function(){setTimeout(e,${SPLASH_MS - 300})})};` +
-  `document.readyState==='loading'?addEventListener('DOMContentLoaded',s):s();` +
+  `var e=function(){var v=r.dataset.splash;if(v==='1'||v==='run'){r.dataset.splash='out';setTimeout(function(){delete r.dataset.splash},300)}};` +
+  `var g=function(){if(r.dataset.splash==='1'){r.dataset.splash='run';setTimeout(e,${SPLASH_MS - 300})}};` +
+  `var s=function(){var n=performance.now();setTimeout(g,Math.max(${SPLASH_START_AFTER_LOAD_MS},${SPLASH_START_MIN_MS}-n))};` +
+  `document.readyState==='complete'?s():addEventListener('load',s);` +
+  `setTimeout(g,${SPLASH_START_CAP_MS});` +
   `addEventListener('pointerdown',e,{capture:true,once:true})}}}catch(x){}`;
 
 function readPref(): string | null {

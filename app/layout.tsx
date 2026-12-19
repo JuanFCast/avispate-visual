@@ -86,6 +86,15 @@ export default async function RootLayout({
           · WalletConnect / Reown / Coinbase — perezosos: no se piden hasta que
             alguien abre el selector de billeteras. Misma regla.
         */}
+        {/* La entrada navideña pinta el logo desde el primer cuadro (continúa
+            la carga de MiniPay) y el gorro cae ~2 s después: los dos tienen
+            que estar ya en memoria. Solo en temporada, como la entrada. */}
+        {splashNear && (
+          <>
+            <link rel="preload" as="image" href="/logo-avispate.webp" />
+            <link rel="preload" as="image" href="/navidad/gorro.webp" />
+          </>
+        )}
         <link rel="preconnect" href="https://auth.privy.io" crossOrigin="" />
         <link rel="dns-prefetch" href="https://forno.celo.org" />
         <link rel="dns-prefetch" href="https://celo.drpc.org" />

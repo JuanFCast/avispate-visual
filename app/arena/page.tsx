@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ArenaLobby from "@/components/arena/ArenaLobby";
+import ModeSwitch from "@/components/ModeSwitch";
 import ProfileBottomNav from "@/components/profile/ProfileBottomNav";
 import { getServerT } from "@/lib/i18n/server";
 
@@ -22,6 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ArenaPage() {
   return (
     <main className="app-shell profile-page page-stack">
+      {/* El mismo selector del inicio, con la Arena marcada: se vuelve al reto
+          diario por donde se llegó. */}
+      <ModeSwitch active="arena" />
       <ArenaLobby />
 
       <ProfileBottomNav active="arena" />

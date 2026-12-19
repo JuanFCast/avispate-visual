@@ -31,7 +31,7 @@ npx tsc --noEmit               # tipos (no hay ESLint configurado)
 node scripts/verify-<x>.ts     # pruebas: se corren con node, NO con tsx
 ```
 
-- Los 43 `scripts/verify-*.ts` son las pruebas. Se importan con extensión
+- Los 44 `scripts/verify-*.ts` son las pruebas. Se importan con extensión
   (`../lib/x.ts`) y una regla pura no puede vivir en un módulo que importe
   `next/server`. `verify-room-code.ts` falla ~1 de cada 537 corridas por azar:
   si falla solo él, repetir.
@@ -58,7 +58,7 @@ día pagaba tras su gratis, 11–18 dic; nerdos.fun ~57 %).
   pantallas: boleta de tinta con textura de panal, el pozo del mazo en una
   celda de miel, el reloj del cierre y los boletos en juego a los lados, una
   perforación, y el talón (`children`).
-- Inicio (`DailyChallengeCard`): título + "?" del tutorial, la boleta con los
+- Inicio (`DailyChallengeCard`): el selector de modos con el "?" del tutorial, la boleta con los
   mazos en celdas (`DeckSelector`), el botón y una línea debajo: la escala de
   boletos (`TicketLadder`, sale de `lib/draw-rules.ts`) si se paga, la nota de
   la gratis, o la frase del estado de `decideLobbyCta`.
@@ -69,8 +69,19 @@ día pagaba tras su gratis, 11–18 dic; nerdos.fun ~57 %).
 - `PlayButton` acepta `price`: el precio va en su ficha dentro del botón.
 - **Regla de alto:** en 360×640 (mínimo de MiniPay), con cabecera y barra de
   abajo (que empieza en y = 570), el botón de jugar se ve sin scroll, también
-  para un jugador nuevo. Medido: inicio 457–515 px, resultado 458–516 px, en es
-  y en. Si algo crece encima del botón, volver a medir.
+  para un jugador nuevo. Medido: inicio 463–521 px (con el selector de modos),
+  resultado 458–516 px, en es y en. Si algo crece encima del botón, volver a
+  medir.
+
+### Los dos modos arriba (`components/ModeSwitch.tsx`, 2026-12-19)
+
+En la grabación del iPhone de Juan la Arena quedaba casi dos pantallas abajo,
+debajo del ranking, y "se perdía". Ahora arriba del inicio y de `/arena` hay un
+selector de dos pestañas, siempre a la vista: **Reto diario** — "Todos contra el
+reloj" y **Arena** — "En vivo, contra otros". Los dos modos son contra otras
+personas; lo que cambia es el cuándo (cada uno a su hora con el mismo mazo, o en
+vivo en la misma mesa). El modo actual no es enlace; el otro sí. La tarjeta
+ilustrada de la Arena sigue más abajo en el inicio.
 - Se quitaron a propósito las luces y el acebo de la tarjeta del inicio (ocupaban
   alto). El gorro del logo y la nieve siguen.
 
@@ -99,17 +110,25 @@ bloque por segundo: timestamp = cabeza − diferencia de bloques).
 
 ## Intro navideña (`components/SplashFiestas.tsx`, `lib/season.ts`)
 
-Lecciones de TypeRush que la intro actual **todavía no cumple** (revisado el
-2026-12-19; se arregla cuando haya una grabación del teléfono para medir):
+Rehecha el 2026-12-19 con la receta de TypeRush, después de medir cuadro a
+cuadro una grabación del iPhone de Juan en MiniPay (59,4 fps):
 
-- MiniPay tapa la app con su pantalla de carga ~1,7 s desde que se abre. La
-  animación debe arrancar cuando la página cargó **y** pasaron 2 s
-  (`performance.now()`), no al pintar.
-- Lo que se mueve tiene que ser una caja HTML (div/span), no el `<svg>`: en
-  iPhone Safari solo le cambia la opacidad.
-- Nunca pausar y reanudar animaciones (`animation-play-state`); ponerlas solo
-  cuando deben empezar.
-- Debe continuar la pantalla de carga de MiniPay: mismo fondo, el ícono en el
-  mismo sitio y tamaño, pequeño.
+- MiniPay tapa la app con su carga: fondo `#F1EFEE` y el logo centrado en la
+  zona web (50 % / 50 %), que late entre 72 y 96 px. Empieza a irse a los
+  1,92 s de abrir y ya no está a los 2,14 s, aunque la página haya cargado. La
+  intro vieja arrancaba al pintar (~0,5 s) y se veía ya terminada.
+- Tres tiempos (`data-splash`): `"1"` quieta, idéntica a esa carga (fondo y
+  logo de 72 px); `"run"` cuando la página cargó (+250 ms) **y** pasaron
+  `SPLASH_START_MIN_MS` = 2200 ms desde que se abrió la app (tope 7 s); `"out"`
+  2,2 s después. `scripts/verify-season.ts` corre el script real del `<head>`
+  con un reloj falso y fija ese orden.
+- En `"run"` cae el gorro sobre el logo, el logo se aplasta al recibirlo y
+  "¡Felices fiestas!" sube debajo, pequeño. El gorro (`public/navidad/gorro.webp`)
+  está recortado del logo navideño sobre el MISMO lienzo de 256 px, así que en
+  reposo queda justo en la cabeza.
+- Lo que se mueve son `<span>`, nunca un `<svg>` (en iPhone Safari un `<svg>`
+  animado solo cambia de opacidad). Nada se pausa y se reanuda
+  (`animation-play-state`): las animaciones existen solo desde `"run"`.
 - Si algo falla solo en el teléfono: pedir una grabación de pantalla y medir
-  cuadro por cuadro ANTES de cambiar código.
+  cuadro por cuadro ANTES de cambiar código (OpenCV en Python lee el .mp4; no
+  hay ffmpeg en esta máquina).
